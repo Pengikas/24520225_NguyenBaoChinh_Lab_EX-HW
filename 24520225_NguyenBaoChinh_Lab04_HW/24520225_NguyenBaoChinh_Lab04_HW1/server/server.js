@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
 import { Profile } from './models/Profile.js';
 import { Swipe } from './models/Swipe.js';
 
-// 1. Security guard (KHÔNG hardcode URI)
+// 1. Security guard (DO NOT hardcode URI)
 if (!process.env.MONGODB_URI) {
   throw new Error('MONGODB_URI missing in environment variables');
 }
@@ -14,7 +14,7 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
 
-// 2. GET /api/profiles dùng async/await + .lean()
+// 2. GET /api/profiles using async/await + .lean()
 app.get('/api/profiles', async (req, res) => {
   try {
     const profiles = await Profile.find().lean();
@@ -24,7 +24,7 @@ app.get('/api/profiles', async (req, res) => {
   }
 });
 
-// 3. POST /api/swipe có validate payload + try/catch
+// 3. POST /api/swipe with payload validation + try/catch
 app.post('/api/swipe', async (req, res) => {
   try {
     const { profileId, action } = req.body;
@@ -38,7 +38,7 @@ app.post('/api/swipe', async (req, res) => {
   }
 });
 
-// 4. Kết nối Mongoose 8 (KHÔNG dùng useNewUrlParser / useUnifiedTopology)
+// 4. Connect Mongoose 8 (DO NOT use useNewUrlParser / useUnifiedTopology)
 const PORT = process.env.PORT || 4000;
 mongoose.connect(process.env.MONGODB_URI).then(() => {
   console.log('Connected to MongoDB');

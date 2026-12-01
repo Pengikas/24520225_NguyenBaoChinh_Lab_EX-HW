@@ -3,10 +3,10 @@ import mongoose from 'mongoose';
 import { Profile } from './models/Profile.js';
 
 const sampleProfiles = [
-  { name: 'Minh Anh', age: 21, vibe: 'Cà phê tối & chill', bio: 'Thích đi dạo phố đi bộ, không ràng buộc.', imageUrl: 'https://picsum.photos/seed/p1/400/500' },
-  { name: 'Gia Huy', age: 22, vibe: 'Chạy deadline cùng nhau', bio: 'Code React ban ngày, chơi guitar ban đêm.', imageUrl: 'https://picsum.photos/seed/p2/400/500' },
-  { name: 'Thảo Vy', age: 20, vibe: 'Phim rạp & trà sữa', bio: 'Hẹn cuối tuần xem phim, không hỏi chuyện tương lai.', imageUrl: 'https://picsum.photos/seed/p3/400/500' },
-  { name: 'Quốc Bảo', age: 23, vibe: 'Phượt Đà Lạt', bio: 'Thích chụp ảnh film và nghe indie.', imageUrl: 'https://picsum.photos/seed/p4/400/500' },
+  { name: 'Alex Morgan', age: 21, vibe: 'Late-night coffee & chill', bio: 'Love evening city walks, keeping things casual.', imageUrl: 'https://picsum.photos/seed/p1/400/500' },
+  { name: 'Liam Carter', age: 22, vibe: 'Co-working & deadline buddies', bio: 'Coding React by day, playing acoustic guitar by night.', imageUrl: 'https://picsum.photos/seed/p2/400/500' },
+  { name: 'Chloe Evans', age: 20, vibe: 'Cinema & boba runs', bio: 'Down for weekend movies, no future-talk pressure.', imageUrl: 'https://picsum.photos/seed/p3/400/500' },
+  { name: 'Noah Brooks', age: 23, vibe: 'Weekend road trips', bio: 'Into 35mm film photography and indie playlists.', imageUrl: 'https://picsum.photos/seed/p4/400/500' },
 ];
 
 async function seed() {

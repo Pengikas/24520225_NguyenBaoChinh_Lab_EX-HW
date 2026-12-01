@@ -6,7 +6,7 @@ export default function SwipeDeck() {
   const [history, setHistory] = useState([]); // LIFO Undo Stack
   const [startPos, setStartPos] = useState(null);
 
-  // Derived state đồng bộ ngay trong render (KHÔNG dùng useEffect)
+  // Synchronous derived state during render (DO NOT use useEffect)
   const swipedIds = new Set(history.map((item) => item.profile._id));
   const remainingCards = profiles.filter((p) => !swipedIds.has(p._id));
   const currentCard = remainingCards[0] ?? null;
@@ -55,29 +55,29 @@ export default function SwipeDeck() {
     else if (dx < -50) swipe('left');
   };
 
-  if (loading) return <p role="status" aria-busy="true">Đang tải danh sách...</p>;
-  if (error) return <p role="alert">Lỗi tải dữ liệu: {error}</p>;
+  if (loading) return <p role="status" aria-busy="true">Loading profiles...</p>;
+  if (error) return <p role="alert">Failed to load profiles: {error}</p>;
 
   return (
     <section
       className="deck-container"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      aria-label="Hẹn Hò Nhưng Không Yêu Swipe Deck"
+      aria-label="Dating Without Commitment Swipe Deck"
     >
       <header className="deck-header">
-        <h1>Hẹn Hò Nhưng Không Yêu</h1>
+        <h1>Dating Without Commitment</h1>
         <dl className="metrics">
           <div>
-            <dt>Điểm</dt>
+            <dt>Score</dt>
             <dd>{score}</dd>
           </div>
           <div>
-            <dt>Đã lướt</dt>
+            <dt>Swiped</dt>
             <dd>{history.length}</dd>
           </div>
           <div>
-            <dt>Còn lại</dt>
+            <dt>Remaining</dt>
             <dd>{remainingCards.length}</dd>
           </div>
         </dl>
@@ -90,7 +90,7 @@ export default function SwipeDeck() {
         >
           <img
             src={currentCard.imageUrl}
-            alt={`${currentCard.name}, ${currentCard.age} tuổi`}
+            alt={`${currentCard.name}, ${currentCard.age} years old`}
             draggable={false}
           />
           <div className="card-info">
@@ -101,26 +101,26 @@ export default function SwipeDeck() {
         </article>
       ) : (
         <div className="empty-state">
-          <p>Hết thẻ rồi! Nhấn Backspace hoặc nút Undo để quay lại.</p>
+          <p>No more cards! Press Backspace or click Undo to go back.</p>
         </div>
       )}
-      {/* Nút điều khiển có đầy đủ aria-label (tránh lỗi WCAG) */}
+      {/* Control buttons with full aria-labels (WCAG compliant) */}
       <div className="controls">
-        <button type="button" onClick={() => swipe('left')} aria-label="Bỏ qua (ArrowLeft)">
+        <button type="button" onClick={() => swipe('left')} aria-label="Pass (ArrowLeft)">
           ✕ Pass (-5)
         </button>
         <button
           type="button"
           onClick={undoLastSwipe}
           disabled={history.length === 0}
-          aria-label="Hoàn tác thẻ vừa lướt (Backspace)"
+          aria-label="Undo last swipe (Backspace)"
         >
           ↺ Undo
         </button>
-        <button type="button" onClick={() => swipe('up')} aria-label="Siêu thích (ArrowUp)">
+        <button type="button" onClick={() => swipe('up')} aria-label="Super Like (ArrowUp)">
           ★ Super (+20)
         </button>
-        <button type="button" onClick={() => swipe('right')} aria-label="Thích (ArrowRight)">
+        <button type="button" onClick={() => swipe('right')} aria-label="Like (ArrowRight)">
           ♥ Like (+10)
         </button>
       </div>
