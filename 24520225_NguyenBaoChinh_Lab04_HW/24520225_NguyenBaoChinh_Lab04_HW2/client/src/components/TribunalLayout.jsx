@@ -5,7 +5,7 @@ export default function TribunalLayout() {
     <div className="tribunal-frame">
       <aside className="sidebar">
         <h1>Fair-Play Tribunal</h1>
-        <nav aria-label="Danh sách hồ sơ tuyển thủ">
+        <nav aria-label="Player sanction dossiers">
           <NavLink
             to="/dossier/himass"
             className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}

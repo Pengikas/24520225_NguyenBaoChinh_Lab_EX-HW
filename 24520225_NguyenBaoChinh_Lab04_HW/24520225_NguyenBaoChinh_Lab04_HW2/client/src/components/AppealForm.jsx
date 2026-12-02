@@ -13,16 +13,16 @@ const INITIAL_VALUES = {
 function validateAppeal(values) {
   const errors = {};
   if (!values.representative.trim()) {
-    errors.representative = 'Bắt buộc nhập tên người đại diện.';
+    errors.representative = 'Representative or manager name is required.';
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.contactEmail.trim())) {
-    errors.contactEmail = 'Email liên hệ không hợp lệ.';
+    errors.contactEmail = 'Please enter a valid contact email address.';
   }
   if (!/^https?:\/\/.+/.test(values.evidenceUrl.trim())) {
-    errors.evidenceUrl = 'Link bằng chứng phải bắt đầu bằng http:// hoặc https://.';
+    errors.evidenceUrl = 'Evidence URL must start with http:// or https://.';
   }
   if (values.justification.trim().length < 20) {
-    errors.justification = 'Lập luận kháng cáo cần tối thiểu 20 ký tự.';
+    errors.justification = 'Appeal justification must be at least 20 characters.';
   }
   return errors;
 }
@@ -80,29 +80,29 @@ export default function AppealForm({ playerID, disabled, onSubmitted }) {
   return (
     <FormContext.Provider value={{ values, errors, touched, handleChange, handleBlur }}>
       <form className="appeal-form" onSubmit={handleSubmit} noValidate>
-        <h3>Nộp Đơn Kháng Cáo ({playerID.toUpperCase()})</h3>
+        <h3>Submit Official Appeal ({playerID.toUpperCase()})</h3>
         <InputField
           name="representative"
-          label="Người đại diện / Quản lý"
-          placeholder="VD: Nguyễn Văn A"
+          label="Representative / Team Manager"
+          placeholder="e.g. Alex Nguyen"
         />
         <InputField
           name="contactEmail"
-          label="Email liên hệ"
+          label="Contact Email"
           type="email"
           placeholder="legal@team.gg"
         />
         <InputField
           name="evidenceUrl"
-          label="Link bằng chứng (Replay / Log)"
+          label="Evidence URL (Replay / Match Log)"
           type="url"
           placeholder="https://..."
         />
         <InputField
           name="justification"
-          label="Lập luận kháng cáo (tối thiểu 20 ký tự)"
+          label="Appeal Justification (min 20 characters)"
           as="textarea"
-          placeholder="Trình bày căn cứ giảm nhẹ hoặc phản bác án phạt..."
+          placeholder="Provide mitigating grounds or evidence refuting the sanction..."
         />
         {submitError && (
           <p role="alert" className="field-error">
@@ -110,13 +110,13 @@ export default function AppealForm({ playerID, disabled, onSubmitted }) {
           </p>
         )}
         <button type="submit" disabled={!isValid || disabled || submitting}>
-          {disabled ? 'Hết hạn SLA' : submitting ? 'Đang gửi...' : 'Gửi Đơn Kháng Cáo'}
+          {disabled ? 'SLA Expired' : submitting ? 'Submitting...' : 'Submit Appeal'}
         </button>
       </form>
 
       {submittedRecord && (
         <section className="submitted-box" aria-live="polite">
-          <h4>Đơn đã lưu vào MongoDB (Live Inspector)</h4>
+          <h4>Saved Appeal Record in MongoDB (Live Inspector)</h4>
           <ShowData data={submittedRecord} />
         </section>
       )}

@@ -53,7 +53,7 @@ export default function DossierView() {
       } catch (err) {
         if (!controller.signal.aborted) {
           console.error(err);
-          setFetchError(err.message || 'Không thể tải hồ sơ tuyển thủ.');
+          setFetchError(err.message || 'Failed to load player dossier.');
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -70,21 +70,21 @@ export default function DossierView() {
   if (loading) {
     return (
       <p role="status" aria-busy="true">
-        Đang tải hồ sơ {playerID}...
+        Loading dossier for {playerID}...
       </p>
     );
   }
   if (fetchError) {
     return (
       <div role="alert" className="not-found-box">
-        Lỗi tải hồ sơ &quot;{playerID}&quot;: {fetchError}
+        Error loading dossier &quot;{playerID}&quot;: {fetchError}
       </div>
     );
   }
   if (notFound || !dossier) {
     return (
       <div role="alert" className="not-found-box">
-        404: Không tìm thấy hồ sơ tuyển thủ &quot;{playerID}&quot;.
+        404: Player dossier &quot;{playerID}&quot; not found.
       </div>
     );
   }
@@ -93,7 +93,7 @@ export default function DossierView() {
     <div className="dossier-view">
       <header className="dossier-header">
         <h2>
-          Hồ sơ: {dossier.playerName} ({dossier.team})
+          Dossier: {dossier.playerName} ({dossier.team})
         </h2>
         <div className="sla-badge" aria-live="polite">
           SLA Countdown: <strong>{sla.isExpired ? 'EXPIRED' : sla.formatted}</strong>
@@ -102,19 +102,19 @@ export default function DossierView() {
 
       <dl className="dossier-details">
         <div>
-          <dt>Vi phạm</dt>
+          <dt>Offense</dt>
           <dd>{dossier.offense}</dd>
         </div>
         <div>
-          <dt>Án phạt hiện tại</dt>
-          <dd>{dossier.banMonths} tháng</dd>
+          <dt>Current Ban</dt>
+          <dd>{dossier.banMonths} months</dd>
         </div>
         <div>
-          <dt>Án lệ trung bình</dt>
-          <dd>{dossier.precedentAvgMonths} tháng</dd>
+          <dt>Precedent Average</dt>
+          <dd>{dossier.precedentAvgMonths} months</dd>
         </div>
         <div>
-          <dt>Mức độ nghiêm trọng</dt>
+          <dt>Severity Score</dt>
           <dd>{dossier.severityScore} / 10</dd>
         </div>
       </dl>
@@ -124,19 +124,19 @@ export default function DossierView() {
           <h3>Disproportionality Derived Matrix</h3>
           <dl className="dossier-details">
             <div>
-              <dt>Tỷ lệ chênh lệch</dt>
+              <dt>Disproportionality Ratio</dt>
               <dd>{matrix.ratio}x</dd>
             </div>
             <div>
-              <dt>Số tháng vượt khung</dt>
-              <dd>+{matrix.excessMonths} tháng</dd>
+              <dt>Excess Sanction</dt>
+              <dd>+{matrix.excessMonths} months</dd>
             </div>
             <div>
-              <dt>Chỉ số công bằng</dt>
+              <dt>Fairness Index</dt>
               <dd>{matrix.fairnessIndex} / 100</dd>
             </div>
             <div>
-              <dt>Đánh giá</dt>
+              <dt>Tribunal Verdict</dt>
               <dd>{matrix.verdict}</dd>
             </div>
           </dl>
@@ -152,14 +152,14 @@ export default function DossierView() {
 
       {appeals.length > 0 && (
         <section className="appeals-history">
-          <h3>Lịch sử đơn kháng cáo đã nộp ({appeals.length})</h3>
+          <h3>Submitted Appeals History ({appeals.length})</h3>
           <ul className="appeals-list">
             {appeals.map((item) => (
               <li key={item._id} className="appeal-item">
                 <div className="appeal-meta">
                   <strong>{item.representative}</strong> ({item.contactEmail})
                   <span>
-                    {item.createdAt ? new Date(item.createdAt).toLocaleString() : 'Vừa xong'}
+                    {item.createdAt ? new Date(item.createdAt).toLocaleString('en-US') : 'Just now'}
                   </span>
                 </div>
                 <p className="appeal-justification">{item.justification}</p>
