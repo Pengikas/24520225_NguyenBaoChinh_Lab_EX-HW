@@ -68,4 +68,14 @@ Companion Homework 4 Documents:
 | Task ID | Description | Prerequisites | Deliverables | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **HW4-M5.1** | Verify live MongoDB + Express API endpoints (`GET /api/profiles`, `GET /api/server-time`, `POST /api/swipe` `201`/`400`), `vite build`, `oxlint`, and Vite dev server. | HW4-M4.1 | Verified running `:4000` & `:5173` servers + clean `dist/` | All HTTP checks, `vite build`, and `oxlint` (`0 warnings, 0 errors`) pass. | `[x]` |
-| **HW4-M5.2** | Finalize `project-rules.md`, `TASK_DECOMPOSITION.md`, and `AI_FAILURE_AUDIT.md` with observed outputs and commit. | HW4-M5.1 | Finalized root governance docs | 6 clean atomic commits visible via `git log --graph --oneline --decorate` with empty `git status --short`. | `[x]` |
+| **HW4-M5.2** | Finalize `project-rules.md`, `TASK_DECOMPOSITION.md`, and `AI_FAILURE_AUDIT.md` with observed outputs and commit. | HW4-M5.1 | Finalized root governance docs | 6 clean atomic commits visible via `git log --graph --oneline --decorate` with empty `git status --short` (`commit b3d8b62`). | `[x]` |
+
+---
+
+### Milestone M6 — 4-Way Swipe Animations & Full English Localization (Commits #7–#9)
+
+| Task ID | Description | Prerequisites | Deliverables | Acceptance Criteria | Status |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **HW4-M6.1** | Translate MongoDB seed profiles (`vibe`, `bio`, `Thao Vy`) to English in `server/seed.js` and re-seed database. | HW4-M5.2 | `server/seed.js` | `node seed.js` prints `Seeded profiles!`; `GET /api/profiles` returns English descriptions (`commit 7e69c26`). | `[x]` |
+| **HW4-M6.2** | Add 4-way drag/keyboard swipe animations (`Right = Like`, `Left = Pass`, `Up = Up`, `Down / Backspace = Undo`), directional badges, stacked preview card, and English UI across `client/`. | HW4-M6.1 | `client/index.html`, `client/src/components/SwipeListeners.jsx`, `client/src/components/SwipeDeck.jsx`, `client/src/index.css` | All Vietnamese strings removed; `oxlint` (`0 warnings, 0 errors`) and `vite build` pass (`commit d47d134`). | `[x]` |
+| **HW4-M6.3** | Update `project-rules.md`, `TASK_DECOMPOSITION.md`, and `AI_FAILURE_AUDIT.md` with M6 deliverables and verification results. | HW4-M6.2 | Updated governance docs | 9 clean atomic commits in `git log`, zero deleted files, and clean `git status --short` (Commit #9). | `[x]` |

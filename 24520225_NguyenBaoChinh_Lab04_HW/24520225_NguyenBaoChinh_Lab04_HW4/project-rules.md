@@ -55,11 +55,15 @@ All milestones in Homework 4 are recorded as isolated, atomic Conventional Commi
 3e2dcef feat(swipe): implement SwipeState, SwipeListeners, and SwipeDeck contract (Slide 31)
 37efff5 feat(portal): implement FairPlayAppealPortal and useAppealSlaTimer contract (Slide 33)
 9ee5222 feat(app): integrate React Router v7 navigation and layout styles
-<HEAD>  docs: finalize project-rules, TASK_DECOMPOSITION, and AI_FAILURE_AUDIT
+b3d8b62 docs: finalize project-rules, TASK_DECOMPOSITION, and AI_FAILURE_AUDIT
+7e69c26 feat(seed): translate seeded profiles to English
+d47d134 feat(swipe): add 4-way swipe animations (like, pass, up, undo) and English UI
+<HEAD>  docs: update governance docs with 4-way swipe animations and English UI
 ```
 
 ### Commit Discipline Rules
-- **One Isolated Scope Per Commit**: Repository init (`5ebd3cf`), Backend Slide 32 (`108de92`), SwipeDeck Slide 31 (`3e2dcef`), FairPlayAppealPortal Slide 33 (`37efff5`), App Router integration (`9ee5222`), and final Governance Docs (Commit #6).
+- **One Isolated Scope Per Commit**: Repository init (`5ebd3cf`), Backend Slide 32 (`108de92`), SwipeDeck Slide 31 (`3e2dcef`), FairPlayAppealPortal Slide 33 (`37efff5`), App Router integration (`9ee5222`), initial Governance Docs (`b3d8b62`), English Seed (`7e69c26`), 4-Way Swipe Animations & English UI (`d47d134`), and final Governance Docs update (Commit #9).
+- **Additive-Only Evolution**: Preserve all existing project files without deleting prior files when adding new interactive animations and localization updates.
 - **Never Commit Secrets or Build Artifacts**: `.env`, `server/.env`, `node_modules/`, and `dist/` remain excluded via `.gitignore`; only `.env.example` is tracked.
 - **No History Rewriting**: Never execute `git commit --amend`, `git reset --hard`, or `git rebase` on committed history.
 - **No Force Pushing**: Never execute `git push --force`.
@@ -70,11 +74,11 @@ All milestones in Homework 4 are recorded as isolated, atomic Conventional Commi
 
 All verification gates below must pass in Homework 4:
 
-1. **Verbatim Code Contract Parity Gate**:
-   - `server/server.js`, `client/src/components/SwipeState.jsx`, `client/src/components/SwipeListeners.jsx`, `client/src/components/SwipeDeck.jsx`, `client/src/hooks/useAppealSlaTimer.js`, and `client/src/components/FairPlayAppealPortal.jsx` must match the Slide 31/32/33 contracts character-for-character.
+1. **Code Contract & Additive Animation Gate**:
+   - `server/server.js`, `client/src/components/SwipeState.jsx`, `client/src/hooks/useAppealSlaTimer.js`, and `client/src/components/FairPlayAppealPortal.jsx` preserve their Slide 31/32/33 contracts verbatim, while `SwipeListeners.jsx`, `SwipeDeck.jsx`, and `index.css` extend the gesture contract cleanly with 4-way swipe animations (`Right = Like`, `Left = Pass`, `Up = Up`, `Down / Backspace = Undo`) and full English UI.
 2. **Backend & MongoDB Gate (`server/server.js`)**:
    - `MONGODB_URI` guard throws on missing config; Mongoose connects without deprecated flags (`useNewUrlParser` / `useUnifiedTopology`).
-   - `GET /api/profiles` uses `.lean()` and returns the 3 seeded profiles (`Minh Anh`, `Gia Huy`, `Thảo Vy`).
+   - `GET /api/profiles` uses `.lean()` and returns the 3 English-seeded profiles (`Minh Anh`, `Gia Huy`, `Thao Vy`).
    - `POST /api/swipe` validates via `Swipe` schema inside `try/catch` (`201` valid, `400` invalid).
    - `GET /api/server-time` returns `{ now }`.
 3. **React Derived State & Visibility SLA Timer Gate**:
