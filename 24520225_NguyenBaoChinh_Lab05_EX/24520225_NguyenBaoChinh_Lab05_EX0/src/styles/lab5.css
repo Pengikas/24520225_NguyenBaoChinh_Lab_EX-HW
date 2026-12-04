@@ -1,0 +1,219 @@
+/* Fix React 7 Layout: Không dùng container cứng 800px — dùng 100dvh + fluid container */
+.app-container {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100dvh;
+  padding: clamp(1rem, 2.5vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+}
+
+.content-section {
+  flex: 1;
+}
+
+/* Đồng bộ Light / Dark Theme cho Layout hiện có của Lab 4 */
+:root[data-theme='light'] .app-header,
+:root[data-theme='light'] .content-section > section,
+:root[data-theme='light'] .people-master,
+:root[data-theme='light'] .people-detail-panel {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root[data-theme='light'] .app-header p,
+:root[data-theme='light'] .content-section p {
+  color: var(--text);
+}
+
+:root[data-theme='light'] .content-section h2 {
+  color: var(--text-h);
+}
+
+:root[data-theme='light'] .nav-link,
+:root[data-theme='light'] .person-link {
+  color: var(--text-h);
+  background: var(--surface-elevated);
+  border-color: var(--border);
+}
+
+/* Header Controls (Exercise 0.1) */
+.lab5-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lab5-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lab5-state-pill {
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+/* 44x44px Touch Targets cho mọi nút tương tác */
+.nav-link,
+.lab5-toggle-btn,
+.lab5-tab-btn,
+.lab5-page-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.lab5-toggle-btn,
+.lab5-tab-btn,
+.lab5-page-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text-h);
+  font-size: 0.875rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.lab5-toggle-btn:hover,
+.lab5-tab-btn:hover,
+.lab5-page-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.lab5-tab-btn.active,
+.lab5-page-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.lab5-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Evidence Section & Tab Bar */
+.lab5-evidence-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.lab5-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lab5-tab-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* CSS Container Queries + cqi units (Exercise 0.2) */
+.evidence-container {
+  container-type: inline-size;
+  container-name: evidence;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2.5cqi, 1.75rem);
+}
+
+.grid-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(0.75rem, 2cqi, 1.5rem);
+}
+
+@container evidence (min-width: 480px) {
+  .grid-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container evidence (min-width: 840px) {
+  .grid-layout {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.evidence-card {
+  padding: clamp(0.875rem, 2.5cqi, 1.25rem);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.evidence-card-header,
+.evidence-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text);
+  opacity: 0.85;
+}
+
+.evidence-card-id {
+  font-family: var(--mono);
+}
+
+.evidence-card-title {
+  margin: 0;
+  font-size: clamp(0.95rem, 2cqi, 1.15rem);
+  color: var(--text-h);
+}
+
+.evidence-card-summary {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.evidence-card-tab {
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.lab5-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.lab5-page-info {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text);
+}
