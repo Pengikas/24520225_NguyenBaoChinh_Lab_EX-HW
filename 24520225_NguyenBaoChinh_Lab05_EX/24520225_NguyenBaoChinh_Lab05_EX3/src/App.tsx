@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 import PeoplePage from './pages/PeoplePage';
 import ValidationPage from './pages/ValidationPage';
 import NotFoundPage from './pages/NotFoundPage';
+import AgenticWebPage from './pages/AgenticWebPage.jsx';
 import Skeleton from './Skeleton';
 import { people } from './data/people';
 import './App.css';
@@ -44,6 +45,13 @@ const Layout = () => (
           className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
         >
           Exercise 1.3: Validation
+        </NavLink>
+
+        <NavLink
+          to="/agentic"
+          className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+        >
+          Lab 5: WebMCP (Ex 3.1 &amp; 3.2)
         </NavLink>
       </nav>
     </header>
@@ -85,6 +93,8 @@ export default function App() {
           </Route>
 
           <Route path="validation" element={<ValidationPage />} />
+
+          <Route path="agentic" element={<AgenticWebPage />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
