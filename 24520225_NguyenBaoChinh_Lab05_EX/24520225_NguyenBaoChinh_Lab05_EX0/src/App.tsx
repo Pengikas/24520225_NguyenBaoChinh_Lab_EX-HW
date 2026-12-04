@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 import PeoplePage from './pages/PeoplePage';
 import ValidationPage from './pages/ValidationPage';
 import NotFoundPage from './pages/NotFoundPage';
+import EvidencePage from './pages/EvidencePage.jsx';
 import Skeleton from './Skeleton';
 import { people } from './data/people';
 import { useAppState } from './context/AppProvider.jsx';
@@ -29,7 +30,7 @@ const Layout = () => {
           <div>
             <h1>Exercise 1.2 &amp; 1.3 + Lab 5</h1>
             <p>
-              React Router v7 Layout Architecture, Pure useReducer &amp; Split Context
+              React Router v7 Layout Architecture, Pure useReducer &amp; Zero-Effect Pagination
             </p>
           </div>
           <div className="lab5-header-controls">
@@ -61,6 +62,13 @@ const Layout = () => {
             className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
           >
             Exercise 1.3: Validation
+          </NavLink>
+
+          <NavLink
+            to="/evidence"
+            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+          >
+            Lab 5: Evidence
           </NavLink>
         </nav>
       </header>
@@ -105,6 +113,7 @@ export default function App() {
           </Route>
 
           <Route path="validation" element={<ValidationPage />} />
+          <Route path="evidence" element={<EvidencePage />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
