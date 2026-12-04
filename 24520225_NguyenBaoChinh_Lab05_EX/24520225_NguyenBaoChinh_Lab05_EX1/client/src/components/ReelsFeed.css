@@ -1,0 +1,158 @@
+/* Viewport Layout: 100dvh + scroll-snap-type: y mandatory */
+.reels-viewport {
+  height: 100dvh;
+  width: 100%;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
+  background: #020617;
+}
+.reel-card {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #020617;
+}
+.reel-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+.reel-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: clamp(1rem, 3vw, 2rem);
+  padding-bottom: clamp(1.5rem, 5dvh, 3rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  background: linear-gradient(
+    to top,
+    rgba(2, 6, 23, 0.88) 0%,
+    rgba(2, 6, 23, 0.25) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.reel-meta {
+  max-width: min(72%, 520px);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: auto;
+}
+.reel-player-badge {
+  align-self: flex-start;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid #38bdf8;
+  color: #7dd3fc;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.reel-title {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  color: #ffffff;
+}
+.reel-description {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+/* Native CSS @keyframes Marquee (Zero-Dep thay thế react-ticker) */
+.reel-marquee {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.reel-marquee-track {
+  display: inline-flex;
+  gap: 2.5rem;
+  font-size: 0.85rem;
+  color: #38bdf8;
+  font-weight: 600;
+  will-change: transform;
+  animation: reel-marquee-scroll 14s linear infinite;
+}
+@keyframes reel-marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-marquee-track {
+    animation: none;
+  }
+}
+/* Semantic Accessible Buttons (>= 44x44px touch targets) */
+.reel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  pointer-events: auto;
+}
+.reel-action-btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.reel-action-btn:hover:not(:disabled) {
+  border-color: #38bdf8;
+  transform: scale(1.06);
+}
+.reel-action-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+.reel-action-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.reels-status {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  color: #f8fafc;
+  background: #020617;
+  font-weight: 600;
+}
+.reels-error {
+  color: #fca5a5;
+}
