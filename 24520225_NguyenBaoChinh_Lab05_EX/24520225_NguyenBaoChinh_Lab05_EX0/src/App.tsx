@@ -7,6 +7,8 @@ import ValidationPage from './pages/ValidationPage';
 import NotFoundPage from './pages/NotFoundPage';
 import Skeleton from './Skeleton';
 import { people } from './data/people';
+import { useAppState } from './context/AppProvider.jsx';
+import { ThemeToggle } from './components/ThemeToggle.jsx';
 import './App.css';
 
 // Dynamic import via React.lazy
@@ -17,44 +19,62 @@ const PersonDetail = React.lazy(() =>
 const Home = () => <HomePage />;
 
 // 3. Layout with Outlet & Active NavLink
-const Layout = () => (
-  <div className="app-container">
-    <header className="app-header">
-      <h1>Exercise 1.2 &amp; 1.3</h1>
-      <p>React Router v7 Layout Architecture &amp; Legacy Validation Anti-Patterns</p>
+const Layout = () => {
+  const { theme, activeTab } = useAppState();
 
-      <nav className="main-navigation">
-        <NavLink
-          to="/"
-          end
-          className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
-        >
-          Home
-        </NavLink>
+  return (
+    <div className="app-container">
+      <header className="app-header">
+        <div className="lab5-header-top">
+          <div>
+            <h1>Exercise 1.2 &amp; 1.3 + Lab 5</h1>
+            <p>
+              React Router v7 Layout Architecture, Pure useReducer &amp; Split Context
+            </p>
+          </div>
+          <div className="lab5-header-controls">
+            <span className="lab5-state-pill">
+              theme: <strong>{theme}</strong> | tab: <strong>{activeTab}</strong>
+            </span>
+            <ThemeToggle />
+          </div>
+        </div>
 
-        <NavLink
-          to="/people"
-          className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
-        >
-          People
-        </NavLink>
+        <nav className="main-navigation">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+          >
+            Home
+          </NavLink>
 
-        <NavLink
-          to="/validation"
-          className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
-        >
-          Exercise 1.3: Validation
-        </NavLink>
-      </nav>
-    </header>
+          <NavLink
+            to="/people"
+            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+          >
+            People
+          </NavLink>
 
-    <main className="content-section">
-      <Outlet />
-    </main>
+          <NavLink
+            to="/validation"
+            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+          >
+            Exercise 1.3: Validation
+          </NavLink>
+        </nav>
+      </header>
 
-    <footer className="app-footer">React Router v7</footer>
-  </div>
-);
+      <main className="content-section">
+        <Outlet />
+      </main>
+
+      <footer className="app-footer">
+        React Router v7 • Lab 5 Split Context ({theme})
+      </footer>
+    </div>
+  );
+};
 
 export default function App() {
   return (
