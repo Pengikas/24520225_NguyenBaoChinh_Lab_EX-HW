@@ -13,6 +13,7 @@ export default function RealtimeChatRoom() {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -53,6 +54,27 @@ export default function RealtimeChatRoom() {
 
   useRealtimeRoom(roomId, handleIncomingMessage);
 
+  const handleLogin = async () => {
+    setError('');
+    setIsSigningIn(true);
+    try {
+      await loginWithGoogle();
+    } catch (err) {
+      setError(`Google sign-in failed: ${err.message}`);
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    setError('');
+    try {
+      await logoutUser();
+    } catch (err) {
+      setError(`Sign out failed: ${err.message}`);
+    }
+  };
+
   const handleSend = async (e) => {
     e.preventDefault();
     const trimmed = text.trim();
@@ -74,6 +96,8 @@ export default function RealtimeChatRoom() {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error || `HTTP ${res.status}`);
       }
+      const created = await res.json();
+      handleIncomingMessage(created);
       setText('');
     } catch (err) {
       setError(err.message);
@@ -91,13 +115,18 @@ export default function RealtimeChatRoom() {
           {user ? (
             <>
               <span className="chat-user-pill">{user.displayName || user.email}</span>
-              <button type="button" className="chat-btn" onClick={logoutUser}>
+              <button type="button" className="chat-btn" onClick={handleLogout}>
                 Sign Out
               </button>
             </>
           ) : (
-            <button type="button" className="chat-btn chat-btn-primary" onClick={loginWithGoogle}>
-              Sign in with Google
+            <button
+              type="button"
+              className="chat-btn chat-btn-primary"
+              onClick={handleLogin}
+              disabled={isSigningIn}
+            >
+              {isSigningIn ? 'Signing in...' : 'Sign in with Google'}
             </button>
           )}
         </div>

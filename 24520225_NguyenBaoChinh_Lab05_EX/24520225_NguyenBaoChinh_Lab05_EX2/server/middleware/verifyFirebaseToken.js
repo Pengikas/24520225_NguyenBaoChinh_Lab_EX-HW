@@ -2,9 +2,15 @@ import { applicationDefault, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 
 if (getApps().length === 0) {
-  initializeApp({
-    credential: applicationDefault(),
-  });
+  if (process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+    initializeApp({
+      projectId: process.env.FIREBASE_PROJECT_ID || 'demo-lab05-ex2',
+    });
+  } else {
+    initializeApp({
+      credential: applicationDefault(),
+    });
+  }
 }
 
 export async function verifyFirebaseToken(req, res, next) {
