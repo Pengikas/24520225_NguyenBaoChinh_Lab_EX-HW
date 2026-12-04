@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router';
 import SwipeDeck from './components/SwipeDeck';
 import FairPlayAppealPortal from './components/FairPlayAppealPortal';
+import RealtimeChatRoom from './components/RealtimeChatRoom';
 
 export default function App() {
   return (
@@ -8,6 +9,9 @@ export default function App() {
       <header className="top-nav">
         <NavLink to="/" end className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
           Swipe Deck
+        </NavLink>
+        <NavLink to="/chat" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+          Real-Time Chat (Ex 2.1 &amp; 2.2)
         </NavLink>
         <NavLink to="/dossier/himass" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
           Himass Dossier
@@ -19,6 +23,7 @@ export default function App() {
       <main className="app-shell">
         <Routes>
           <Route path="/" element={<SwipeDeck />} />
+          <Route path="/chat" element={<RealtimeChatRoom />} />
           <Route path="/*" element={<FairPlayAppealPortal />} />
         </Routes>
       </main>
