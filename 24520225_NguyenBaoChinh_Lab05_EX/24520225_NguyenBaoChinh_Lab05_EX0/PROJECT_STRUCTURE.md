@@ -2,9 +2,9 @@
 
 ## 1. Project Overview
 
-This repository (`24520225_NguyenBaoChinh_Lab05_EX1`) implements **Lab 05 — Part 1 (Exercises 0.1 & 0.2)** for Web Application Development (MSIS207 / S3T Lab 5 at UIT), built cumulatively on top of the **Lab 04** codebase (`Exercise 1.1 → Exercise 1.2 → Exercise 1.3`) inside a single React 19 + TypeScript 6 + Vite 8 + React Router v7 SPA:
+This repository (`24520225_NguyenBaoChinh_Lab05_EX1`) implements **Lab 05 — Part 1 (Exercises 0.1 & 0.2) & Sprint 1: `#JusticeForHimassTanVuu` Evidence Dashboard Shell** for Web Application Development (MSIS207 / S3T Lab 5 at UIT), built cumulatively on top of the **Lab 04** codebase (`Exercise 1.1 → Exercise 1.2 → Exercise 1.3`) inside a single React 19 + TypeScript 6 + Vite 8 + React Router v7 SPA:
 
-**Inheritance Chain:** `Lab 4 (Ex 1.1 → Ex 1.2 → Ex 1.3)` → `Lab 5 Part 1 (Ex 0.1 & Ex 0.2)`
+**Inheritance Chain:** `Lab 4 (Ex 1.1 → Ex 1.2 → Ex 1.3)` → `Lab 5 Part 1 (Ex 0.1 & Ex 0.2)` → `Sprint 1 (#JusticeForHimassTanVuu Evidence Dashboard Shell)`
 
 1. **Inherited Lab 04 Baseline (`Ex 1.1`, `Ex 1.2`, `Ex 1.3`)**:
    - **Exercise 1.1**: Asynchronous `React.lazy()` code splitting for `PersonDetail` with an accessible WAI-ARIA `<Suspense fallback={<Skeleton aria-busy="true" aria-live="polite" />}>`.
@@ -13,8 +13,9 @@ This repository (`24520225_NguyenBaoChinh_Lab05_EX1`) implements **Lab 05 — Pa
 2. **Exercise 0.1 — Pure `useReducer` & Split Context**:
    - Replaces monolithic Context updates with a pure [`appReducer`](./src/context/appReducer.js) and split [`AppStateContext` / `AppDispatchContext`](./src/context/AppProvider.jsx).
    - Moves DOM `document.documentElement.dataset.theme` synchronization into `useEffect`, fixes theme toggle inversion (`dark` ↔ `light`), and isolates [`ThemeToggle`](./src/components/ThemeToggle.jsx) via `memo` + `useAppDispatch()` so state updates never trigger unnecessary re-renders.
-3. **Exercise 0.2 — Zero-Effect Pagination & CSS `@container` Queries**:
+3. **Exercise 0.2 — Zero-Effect Pagination & CSS `@container` Queries + Sprint 1 (`#JusticeForHimassTanVuu`)**:
    - Applies the **Zero-`useEffect` Law** in [`EvidenceGrid`](./src/components/EvidenceGrid.jsx) and [`EvidencePage`](./src/pages/EvidencePage.jsx): derives `filteredClips`, `totalPages`, `startIdx`, and `visibleItems` inline during render, initializes `useState([])` safely, resets pagination to page 1 on tab switches via `key={activeTab}`, and binds stable `key={clip._id}` keys.
+   - Implements the **Sprint 1: `#JusticeForHimassTanVuu` Evidence Dashboard Shell** (`Technical Evidence Archive — Himass & TanVuu`) over 27 PUBG technical evidence clips (`player`, `match`, `summary`) in [`src/data/clips.js`](./src/data/clips.js), with [`ThemeToggle`](./src/components/ThemeToggle.jsx) mounted in `Layout` outside `EvidenceTabView` so React DevTools Profiler records **"Did not render"** on pagination shifts (`1 → 2 → 3`).
    - Replaces rigid `800px` layout wrappers with `min-height: 100dvh`, fluid container sizing, CSS `@container evidence` queries + `cqi` units, and `44×44px` minimum interactive touch targets in [`src/index.css`](./src/index.css) and [`src/styles/lab5.css`](./src/styles/lab5.css).
 
 Companion Documents:
@@ -159,13 +160,16 @@ flowchart TD
     DispatchCtx -->|"useAppDispatch()"| EvPage
 ```
 
-### 5.2. Exercise 0.2 — Zero-Effect Pagination & CSS `@container` Queries
+### 5.2. Exercise 0.2 & Sprint 1 (`#JusticeForHimassTanVuu`) — Zero-Effect Pagination & CSS `@container` Queries
 
-Exercise 0.2 eliminates secondary `useEffect` state synchronization for pagination and replaces rigid viewport-bound wrappers with container-driven fluid CSS:
+Exercise 0.2 and Sprint 1 eliminate secondary `useEffect` state synchronization for pagination, replace rigid viewport-bound wrappers with container-driven fluid CSS, and present the **`#JusticeForHimassTanVuu` Technical Evidence Archive — Himass & TanVuu**:
 
 1. **Dataset ([`src/data/clips.js`](./src/data/clips.js))**:
-   - Provides 27 `MOCK_CLIPS` records across three tabs: `reels` (`clip-01`–`clip-13`, 13 items → 3 pages of `6 + 6 + 1`), `feed` (`clip-14`–`clip-20`, 7 items → 2 pages of `6 + 1`), and `profile` (`clip-21`–`clip-27`, 7 items → 2 pages of `6 + 1`).
-2. **Zero-`useEffect` Pagination ([`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx) & [`src/components/EvidenceGrid.jsx`](./src/components/EvidenceGrid.jsx))**:
+   - Provides 27 PUBG technical evidence records (`MOCK_CLIPS`) for Himass & TanVuu following KRAFTON's ruling across three tabs: `reels` (`clip-01`–`clip-13`, 13 items → 3 pages of `6 + 6 + 1`), `feed` (`clip-14`–`clip-20`, 7 items → 2 pages of `6 + 1`), and `profile` (`clip-21`–`clip-27`, 7 items → 2 pages of `6 + 1`), enriched with `player` and `match` display metadata.
+2. **Sprint 1 Archive Shell & Profiler Render Isolation ([`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx) & [`src/components/EvidenceCard.jsx`](./src/components/EvidenceCard.jsx))**:
+   - Displays the `#JusticeForHimassTanVuu` hashtag badge, `Technical Evidence Archive — Himass & TanVuu` banner, active category/clip count/theme strip, and `player` + `match` badges on `EvidenceCard`.
+   - Because `page` state lives inside `EvidenceTabView` while `<ThemeToggle />` lives in `Layout` (`src/App.tsx`) and subscribes only to `useAppDispatch()` with `memo`, changing pages `1 → 2 → 3` triggers **zero renders** on `ThemeToggle` (**"Did not render"** in React DevTools Profiler).
+3. **Zero-`useEffect` Pagination ([`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx) & [`src/components/EvidenceGrid.jsx`](./src/components/EvidenceGrid.jsx))**:
    - `EvidencePage` initializes `const [clips, setClips] = useState([]);` (preventing undefined array crashes before async load completes) and derives `filteredClips = clips.filter(clip => clip.tab === activeTab)` during render.
    - Tab change page reset uses React reconciliation via `<EvidenceTabView key={activeTab} clips={filteredClips} />` instead of a `useEffect` calling `setPage(1)`.
    - `EvidenceGrid` calculates `totalPages = Math.ceil(clips.length / pageSize) || 1`, `startIdx = (page - 1) * pageSize`, and `visibleItems = clips.slice(startIdx, startIdx + pageSize)` directly in the render pass, mapping each item to `<EvidenceCard key={clip._id} clip={clip} />`.

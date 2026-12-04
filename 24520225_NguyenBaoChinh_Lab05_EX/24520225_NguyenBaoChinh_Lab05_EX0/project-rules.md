@@ -78,6 +78,7 @@ feat(ex0.1): implement pure appReducer, split AppStateContext/AppDispatchContext
 feat(ex0.2): add zero-useEffect pagination in EvidenceGrid with useState([]) and clip._id keys
 style(ex0.2): replace rigid containers with 100dvh, CSS @container units, and 44x44px touch targets
 docs(lab5): update governance, structure, task decomposition, and AI failure audit for Ex 0.1 & 0.2
+feat(sprint1): build #JusticeForHimassTanVuu evidence dashboard shell and verify ThemeToggle render isolation
 ```
 
 ### Commit Hygiene Rules
@@ -97,7 +98,7 @@ No milestone or documentation commit may be finalized until these verification g
 | **Gate 2** | **Static Analysis & Linting** | `npm run lint` (`eslint .`) | Exit code `0` (`0 errors, 0 warnings`). |
 | **Gate 3** | **JSX `class=` & Anti-Pattern Audit** | `grep -rn 'class=' src/` & code review | `0` JSX/TSX `class=` typos; pure `appReducer`; zero `useEffect` in `EvidenceGrid`. |
 | **Gate 4** | **Lab 4 Regression Check** | Route & component check | `/`, `/people`, `/people/:id` (`React.lazy` + `Skeleton` + `NotFoundState`), and `/validation` (`Lab 4`) remain fully functional. |
-| **Gate 5** | **Lab 5 Ex 0.1 & 0.2 Contract Check** | DOM / Console / Layout check (`http://localhost:5173/`) | `data-theme` toggles `dark` ↔ `light` once per click under `<StrictMode>`; `ThemeToggle` does not re-render on tab switches; pagination resets via `key={activeTab}`; `@container evidence` switches 1/2/3 cols; buttons ≥ `44×44px`. |
+| **Gate 5** | **Lab 5 Ex 0.1, Ex 0.2 & Sprint 1 Profiler Check** | DOM / Console / React DevTools Profiler (`http://localhost:5173/`) | `data-theme` toggles `dark` ↔ `light` once per click under `<StrictMode>`; `ThemeToggle` records **"Did not render"** in React DevTools Profiler on `page` shifts (`1 → 2 → 3`) and tab switches; pagination resets via `key={activeTab}`; `@container evidence` switches 1/2/3 cols; buttons ≥ `44×44px`. |
 | **Gate 6** | **Documentation Link Hygiene** | `grep` check on `*.md` | Zero stale `Lab04_Exercise1.3` paths or `file://` links inside markdown docs; all cited file names and commit hashes verified from workspace. |
 | **Gate 7** | **Scope Isolation Check** | `git status --short` & `git diff --staged --name-only` | Only files belonging to the current atomic commit are staged. |
 

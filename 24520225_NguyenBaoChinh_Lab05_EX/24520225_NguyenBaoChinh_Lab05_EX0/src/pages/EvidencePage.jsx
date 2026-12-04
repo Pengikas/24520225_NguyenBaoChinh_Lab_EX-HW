@@ -44,12 +44,45 @@ export default function EvidencePage() {
 
   return (
     <section className="lab5-evidence-section">
+      <div className="lab5-archive-banner">
+        <div className="lab5-banner-top">
+          <span className="lab5-hashtag-badge">#JusticeForHimassTanVuu</span>
+          <span className="lab5-meta-chip">
+            Profiler Guard: <strong>ThemeToggle (memo / dispatch-only)</strong>
+          </span>
+        </div>
+
+        <h2 className="lab5-banner-title">
+          Technical Evidence Archive — Himass &amp; TanVuu
+        </h2>
+        <p className="lab5-banner-desc">
+          Kho lưu trữ và đối chiếu chứng cứ kỹ thuật PUBG (POV 240fps, đồng bộ LAN handcam,
+          telemetry đường đạn và server-tick) dành cho hai tuyển thủ Việt Nam Himass &amp; TanVuu
+          sau án phạt của KRAFTON.
+        </p>
+
+        <div className="lab5-meta-strip">
+          <span className="lab5-meta-chip">
+            Category: <strong>{activeTab.toUpperCase()}</strong>
+          </span>
+          <span className="lab5-meta-chip">
+            Clips in Tab: <strong>{filteredClips.length}</strong> / {clips.length}
+          </span>
+          <span className="lab5-meta-chip">
+            Theme: <strong>{theme}</strong>
+          </span>
+          <span className="lab5-meta-chip">
+            Architecture: <strong>Zero-useEffect Pagination &amp; @container</strong>
+          </span>
+        </div>
+      </div>
+
       <div className="lab5-section-header">
         <div>
-          <h2>Lab 5 — Evidence Grid (Ex 0.1 &amp; 0.2)</h2>
-          <p>
-            Active Tab: <strong>{activeTab.toUpperCase()}</strong> • Theme:{' '}
-            <strong>{theme}</strong> • Zero-useEffect Pagination &amp; CSS @container
+          <h3>Evidence Categories</h3>
+          <p className="lab5-section-subtitle">
+            Chuyển tab tự reset về Page 1 bằng <code>key=&#123;activeTab&#125;</code>; đổi trang{' '}
+            <code>1 → 2 → 3</code> không làm <code>ThemeToggle</code> re-render.
           </p>
         </div>
 

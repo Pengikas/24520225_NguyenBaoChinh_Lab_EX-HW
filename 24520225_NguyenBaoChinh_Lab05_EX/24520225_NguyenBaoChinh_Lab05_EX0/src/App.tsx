@@ -28,7 +28,7 @@ const Layout = () => {
       <header className="app-header">
         <div className="lab5-header-top">
           <div>
-            <h1>Exercise 1.2 &amp; 1.3 + Lab 5</h1>
+            <h1>Lab 5</h1>
             <p>
               React Router v7 Layout Architecture, Pure useReducer &amp; Zero-Effect Pagination
             </p>
@@ -61,7 +61,7 @@ const Layout = () => {
             to="/validation"
             className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
           >
-            Exercise 1.3: Validation
+            Lab 4
           </NavLink>
 
           <NavLink

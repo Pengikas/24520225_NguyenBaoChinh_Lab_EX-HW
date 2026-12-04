@@ -105,4 +105,22 @@ All foundational Lab 04 milestones were completed prior to Lab 5 migration and p
 | Task ID | Description | Prerequisites | Deliverables | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **G8.1** | Refine Lab 5 header/nav labels (`Lab 5`, `Lab 4`) and verify build/lint gates + Lab 4 route preservation. | G7.2 | [`src/App.tsx`](./src/App.tsx) | `npm run build` & `npm run lint` pass with exit code `0`; `/`, `/people`, `/people/:id`, `/validation`, `/evidence` intact. | `[x]` |
-| **G8.2** | Synchronize `PROJECT_STRUCTURE.md`, `TASK_DECOMPOSITION.md`, `AI_FAILURE_AUDIT.md`, and `project-rules.md` with relative links and verified `git log` hashes. | G8.1 | [`PROJECT_STRUCTURE.md`](./PROJECT_STRUCTURE.md), [`TASK_DECOMPOSITION.md`](./TASK_DECOMPOSITION.md), [`AI_FAILURE_AUDIT.md`](./AI_FAILURE_AUDIT.md), [`project-rules.md`](./project-rules.md) | Zero stale Lab 4 links or `file://` URLs; `npm run build` green; atomic `docs(lab5)` commit recorded. | `[x]` |
+| **G8.2** | Synchronize `PROJECT_STRUCTURE.md`, `TASK_DECOMPOSITION.md`, `AI_FAILURE_AUDIT.md`, and `project-rules.md` with relative links and verified `git log` hashes. | G8.1 | [`PROJECT_STRUCTURE.md`](./PROJECT_STRUCTURE.md), [`TASK_DECOMPOSITION.md`](./TASK_DECOMPOSITION.md), [`AI_FAILURE_AUDIT.md`](./AI_FAILURE_AUDIT.md), [`project-rules.md`](./project-rules.md) | Zero stale Lab 4 links or `file://` URLs; `npm run build` green; atomic commit **`acc33b4`** (`docs(lab5): ...`). | `[x]` |
+
+---
+
+### G9 — Sprint 1: `#JusticeForHimassTanVuu` Evidence Dashboard Shell (`feat(sprint1):`)
+
+- **`[1] CONTRACT`**:
+  - Upgrade [`src/data/clips.js`](./src/data/clips.js) with 27 PUBG technical evidence clips (`reels`: 13, `feed`: 7, `profile`: 7) for Vietnamese pro players **Himass** & **TanVuu** following **KRAFTON**'s ruling, keeping `_id`, `tab`, `title`, `duration`, `author`, `summary` and adding `player` + `match`.
+  - Upgrade [`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx), [`src/components/EvidenceCard.jsx`](./src/components/EvidenceCard.jsx), and [`src/styles/lab5.css`](./src/styles/lab5.css) with the `#JusticeForHimassTanVuu` hashtag badge, `Technical Evidence Archive — Himass & TanVuu` banner, high-contrast dark/light `44×44px` controls, and verified `ThemeToggle` render isolation (`"Did not render"` on page shifts `1 → 2 → 3` in React DevTools Profiler).
+- **`[2] FAIL TEST`**:
+  - Placeholder mock text lacks `#JusticeForHimassTanVuu` archive metadata and player/match badges; pagination state placed in `AppProvider` instead of `EvidenceTabView` would risk unnecessary `Layout` renders.
+- **`[3] IMPLEMENT`**:
+  - Populate domain clips in `clips.js`, render archive banner + metadata chips in `EvidencePage.jsx`, render `player`/`match` badges in `EvidenceCard.jsx`, and keep `page` state scoped inside `EvidenceTabView` outside `ThemeToggle`.
+- **`[4] REFACTOR`**:
+  - Add light/dark contrast rules in `lab5.css`, keep all Lab 4 + Ex 0.1/0.2 identifiers unchanged, pass `npm run build` + `npm run lint`, and record the `feat(sprint1):` commit.
+
+| Task ID | Description | Prerequisites | Deliverables | Verification Criteria | Status |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **G9.1** | Upgrade `MOCK_CLIPS`, `EvidencePage` banner (`#JusticeForHimassTanVuu`), `EvidenceCard` badges, and `lab5.css` contrast while preserving Zero-`useEffect` pagination and `ThemeToggle` Profiler isolation. | G8.2 | [`src/data/clips.js`](./src/data/clips.js), [`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx), [`src/components/EvidenceCard.jsx`](./src/components/EvidenceCard.jsx), [`src/styles/lab5.css`](./src/styles/lab5.css), updated docs | `npm run build` & `npm run lint` exit `0`; `ThemeToggle` remains dispatch-only `memo` outside `EvidenceTabView` (never renders on page shift `1 → 2 → 3`). | `[x]` |
