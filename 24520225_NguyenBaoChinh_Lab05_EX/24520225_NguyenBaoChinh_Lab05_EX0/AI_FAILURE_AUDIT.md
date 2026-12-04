@@ -1,133 +1,113 @@
-# AI Failure Audit — Lab 4
+# AI Failure Audit — Lab 05 Part 1 (Built on Lab 04 Baseline)
 
 ## 1. Project Context
 
-This audit documents the complete engineering history, architectural verification, and AI failure mode analysis for **Lab 04: Multi-Route SPA Architecture & Legacy Validation Anti-Patterns** (`24520225_NguyenBaoChinh_Lab04_Exercise1.3`).
+This audit documents the architectural verification, AI failure mode root-cause analysis, and remediation controls across the cumulative SPA inheritance chain:
 
-The application was developed across three cumulative stages:
-- **Exercise 1.1**: Asynchronous component code splitting (`React.lazy`) and resilient `<Suspense>` boundaries with a WAI-ARIA compliant `Skeleton` fallback (`src/Skeleton.tsx`, `src/PersonDetail.tsx`).
-- **Exercise 1.2**: Declarative multi-route SPA architecture using React Router v7 (`BrowserRouter`, `Routes`, `Route`, `NavLink`, `Outlet`, `useParams`), master-detail directory layout (`/people` and `/people/:id`), safe entity lookup via `people.find()`, non-crashing 404 entity fallback (`NotFoundState`), semantic `<dl>/<dt>/<dd>` definition lists, and responsive CSS Grid (`grid-template-columns: minmax(280px, 1fr) 2fr`).
-- **Exercise 1.3**: Architectural deconstruction of legacy `useEffect` chaining across `InputField` and `SimpleForm` (`/validation`), featuring all five chained `useEffect` hooks (`syncToParent`, `validateField`, `calcFormValidity`, `syncErrorsToChild`, `autoScrollToError`), live execution tracing (`ExecutionTrace.tsx` and `docs/exercise-1.3/execution_trace.log`), reproducible asynchronous validation race conditions (**MODE A: Legacy Async Validation** vs. **MODE B: Protected Validation**), and an isolated non-executing demonstration of **Infinite Loop Risk** (`Maximum update depth exceeded`).
+**Inheritance Chain:** `Lab 4 (Ex 1.1 → Ex 1.2 → Ex 1.3)` → `Lab 5 Part 1 (Exercise 0.1 & Exercise 0.2)` (`24520225_NguyenBaoChinh_Lab05_EX1`)
 
-Cross-references:
-- For the complete directory tree and component architecture, see [`PROJECT_STRUCTURE.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/PROJECT_STRUCTURE.md).
-- For the 4-Stage Contract-First milestone breakdown (`G0`–`G4`), see [`TASK_DECOMPOSITION.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/TASK_DECOMPOSITION.md).
-- For mandatory engineering governance and Git safety rules, see [`project-rules.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/project-rules.md).
+- **Inherited Lab 04 Foundation (`Ex 1.1`, `Ex 1.2`, `Ex 1.3`)**:
+  - `React.lazy()` code splitting + accessible WAI-ARIA `Skeleton` fallback ([`src/PersonDetail.jsx`](./src/PersonDetail.jsx), [`src/Skeleton.tsx`](./src/Skeleton.tsx)).
+  - React Router v7 nested layout (`<Outlet />`, active `<NavLink>`), master-detail `/people/:id` with `people.find()`, `NotFoundState` 404 fallback, semantic `<dl>/<dt>/<dd>`, and responsive CSS Grid ([`src/pages/PeoplePage.tsx`](./src/pages/PeoplePage.tsx)).
+  - Legacy validation anti-pattern lab at `/validation` (`Lab 4` nav link), exposing 5 chained `useEffect` hooks across [`InputField`](./src/components/InputField.tsx) and [`SimpleForm`](./src/components/SimpleForm.tsx), measured vs. conceptual render telemetry ([`ExecutionTrace`](./src/components/ExecutionTrace.tsx) & [`docs/exercise-1.3/execution_trace.log`](./docs/exercise-1.3/execution_trace.log)), Async Race Condition (Mode A vs. Mode B), and an isolated Infinite Loop Risk fixture.
+- **Lab 05 — Exercise 0.1 (Pure `useReducer` & Split Context)**:
+  - Refactors global UI state (`theme`, `activeTab`) into a pure [`appReducer`](./src/context/appReducer.js) split across `AppStateContext` and `AppDispatchContext` in [`src/context/AppProvider.jsx`](./src/context/AppProvider.jsx), syncing `document.documentElement.dataset.theme` inside `useEffect`, and isolating [`ThemeToggle`](./src/components/ThemeToggle.jsx) as a `memo`-wrapped dispatch-only control.
+- **Lab 05 — Exercise 0.2 (Zero-Effect Pagination & CSS `@container` Queries)**:
+  - Implements Zero-`useEffect` derived pagination in [`EvidenceGrid`](./src/components/EvidenceGrid.jsx) and [`EvidencePage`](./src/pages/EvidencePage.jsx) over [`MOCK_CLIPS`](./src/data/clips.js), paired with fluid `100dvh` containers, CSS `@container evidence` breakpoints (`480px`, `840px`) using `cqi` units, and `44×44px` touch targets in [`src/index.css`](./src/index.css) and [`src/styles/lab5.css`](./src/styles/lab5.css).
 
----
-
-## 2. Exercise 1.1 Audit — Code Splitting & Accessible Suspense Fallback
-
-### 2.1. Original Requirements & Expected Implementation
-- Dynamically import `PersonDetail` using `React.lazy()` so the bundler emits a dedicated asynchronous JavaScript chunk.
-- Wrap `PersonDetail` in `<Suspense>` using an accessible `Skeleton` component as the `fallback` prop.
-- Expose WAI-ARIA attributes (`aria-busy="true"`, `aria-live="polite"`, `aria-label="Loading person details"`) on the `Skeleton` container so screen readers announce loading transitions.
-- Provide a visual shimmer placeholder matching the dimensions of the profile view.
-
-### 2.2. Actual Implementation Inspected
-- **Lazy Import**: [`src/App.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/App.tsx#L12-L15) declares `const PersonDetail = React.lazy(() => import('./PersonDetail.jsx'));` and renders it inside `<Suspense fallback={<Skeleton aria-busy="true" aria-live="polite" />}>` on the `/people/:id` route.
-- **Accessible Skeleton**: [`src/Skeleton.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/Skeleton.tsx#L8-L18) accepts typed `SkeletonProps` (`'aria-busy'?: boolean | 'true' | 'false'`, `'aria-live'?: 'off' | 'polite' | 'assertive'`) and applies them to `<section className="skeleton-card">`.
-- **Chunk Split Verification**: Running `npm run build` (`tsc -b && vite build`) produces separate chunks: `dist/assets/PersonDetail-osYEGf6f.js` (`0.97 kB`) and `dist/assets/PersonDetail-mlLM2bRR.css` (`1.98 kB`).
-
-### 2.3. AI-Generated Mistakes Detected & Corrected in Exercise 1.1
-- **Failure Mode (Destructive Overwrite of Previous Exercise)**: During the initial transition to Exercise 1.3, a naive implementation overwrote `src/App.tsx` with a standalone Exercise 1.3 view, temporarily removing the `React.lazy(() => import('./PersonDetail'))` and `<Suspense fallback={<Skeleton />}>` boundary from Exercise 1.1.
-- **Correction**: Restored the full `<BrowserRouter>` route hierarchy in `src/App.tsx` so Exercise 1.1's `React.lazy` + `<Suspense fallback={<Skeleton aria-busy="true" aria-live="polite" />}>` remains active on `/people/:id` alongside `/validation`.
+Companion Documents:
+- Architecture, directory tree & route map: [`PROJECT_STRUCTURE.md`](./PROJECT_STRUCTURE.md)
+- 4-Stage Contract-First milestone roadmap (`G0`–`G8`): [`TASK_DECOMPOSITION.md`](./TASK_DECOMPOSITION.md)
+- Mandatory development governance & Git safety rules: [`project-rules.md`](./project-rules.md)
 
 ---
 
-## 3. Exercise 1.2 Audit — React Router v7 Layout Architecture
+## 2. Inherited Lab 04 Failure Audit Summary (`AF-01` – `AF-06`)
 
-### 3.1. Audited Architectural Pillars
-1. **Shared Layout & Nested Routes (`<Outlet />` & `<NavLink>`)**:
-   - Audited in [`src/App.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/App.tsx#L20-L57) and [`src/layouts/MainLayout.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/layouts/MainLayout.tsx).
-   - Uses `<NavLink to="/" end>` so the `Home` link is only styled `.nav-link.active` on the exact `/` path, while `/people` and `/validation` activate their respective tabs.
-   - Child routes render inside `<main className="content-section"><Outlet /></main>`.
-2. **Safe URL Parameter Extraction (`useParams()`)**:
-   - Audited in [`src/PersonDetail.jsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/PersonDetail.jsx#L21-L23) and [`src/PersonDetail.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/PersonDetail.tsx#L33-L35).
-   - Dynamically extracts `const { id } = useParams();` without hardcoding entity indices.
-3. **Robust Fallback & 404 Handling (`people.find()`)**:
-   - Looks up the selected entity via `const person = people.find((p) => p.id === id);`.
-   - When `person` is `undefined` (such as `/people/999`), returns `<NotFoundState id={id} />` (`role="alert"`), rendering a styled `404 - Person Not Found` panel with the missing ID and a `<Link to="/people">` recovery button instead of throwing a runtime `TypeError: Cannot read properties of undefined`.
-4. **Semantic HTML Definition Lists (`<dl>`, `<dt>`, `<dd>`)**:
-   - Audited in [`src/PersonDetail.jsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/PersonDetail.jsx#L29-L43): renders `<dl className="person-details">` with four semantic `<dt>`/`<dd>` pairs (`Name:`, `Role:`, `Department:`, `Status:`).
-5. **Responsive Master-Detail CSS Grid**:
-   - Audited in [`src/App.css`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/App.css#L120-L131): `.people-layout` uses `display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 24px; align-items: start;` and collapses to `grid-template-columns: 1fr;` at `@media (max-width: 768px)`.
-   - No fabricated search box was added; selection occurs directly from the `.people-master` `<NavLink>` list as specified.
+The six failure modes uncovered during Lab 04 remain guarded against in the Lab 05 codebase:
 
-### 3.2. AI-Generated Mistakes Detected & Corrected in Exercise 1.2
-- **Mixed `.jsx` and `.tsx` Module Resolution Failure**: When Exercise 1.2 introduced `.jsx` counterparts (`PersonDetail.jsx`, `App.jsx`, `Skeleton.jsx`), `tsc -b` initially required `"allowJs": true` in `tsconfig.app.json`. Enabling `"allowJs": true` allowed seamless interoperability between `.tsx` and `.jsx` modules.
+| ID | Lab 04 Failure Mode | Root Cause & Prevention Carried Forward into Lab 05 |
+| :--- | :--- | :--- |
+| **AF-01** | **Destructive App Entry Overwrite** | Overwriting [`src/App.tsx`](./src/App.tsx) broke earlier routes (`React.lazy`, `/people/:id`). Prevented by extending the existing `<Routes>` tree non-destructively when adding `/evidence`. |
+| **AF-02** | **Ref Mutation During Render (`react-hooks/refs`)** | Mutating `renderCountRef.current` directly in component render failed `eslint-plugin-react-hooks` v7. Prevented by updating refs only inside effects/event handlers. |
+| **AF-03** | **Unannotated Sync `setState` in `useEffect`** | Synchronous `setState` inside `useEffect` triggers cascading renders (`react-hooks/set-state-in-effect`). Eliminated completely from all new Lab 05 components (`EvidenceGrid`, `EvidencePage`, `AppProvider`). |
+| **AF-04** | **Ignored `.log` Artifact in `.gitignore`** | `.gitignore` ignores `*.log`; preserved Lab 4 trace deliverables via explicit tracking without breaking ignore rules. |
+| **AF-05** | **Dev Server Unavailable (`ERR_CONNECTION_REFUSED`)** | Browser navigation fails if Vite is not running. Always start `npm run dev` before browser inspection. |
+| **AF-06** | **Conceptual vs. Measured Render Count Conflation** | Hardcoding conceptual cascade counts ignores React 19 automatic batching. Always verify actual render behavior (`[Render] ThemeToggle` console instrumentation). |
 
 ---
 
-## 4. Exercise 1.3 Audit — Legacy Validation Anti-Patterns
+## 3. Lab 05 AI Failure Modes & Architectural Fixes (`AF-07` – `AF-12`)
 
-### 4.1. Five Chained `useEffect` Hooks Audit
-All five required hooks are explicitly implemented and labeled in [`src/components/InputField.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/components/InputField.tsx) and [`src/components/SimpleForm.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/components/SimpleForm.tsx):
+### 3.1. `AF-07` — Monolithic Context Re-render Cascade (Exercise 0.1)
+- **Failure Pattern**: AI assistants commonly provide `{ state, dispatch }` together inside a single `AppContext.Provider value={{ state, dispatch }}`. Every state change (`SET_ACTIVE_TAB`, `TOGGLE_THEME`, or live feed update) creates a fresh object literal, forcing **every** consumer in the subtree — including dispatch-only buttons like `ThemeToggle` — to re-render needlessly.
+- **Root Cause**: Coupling volatile state reads with the stable `dispatch` reference inside one React Context object.
+- **Implemented Fix**:
+  - [`src/context/AppProvider.jsx`](./src/context/AppProvider.jsx) exports two independent contexts: `AppStateContext` (`value={state}`) and `AppDispatchContext` (`value={dispatch}`).
+  - [`src/components/ThemeToggle.jsx`](./src/components/ThemeToggle.jsx) wraps the component in `memo(...)` and reads only `useAppDispatch()`. Because `dispatch` from `useReducer` has referential stability across renders, switching tabs (`reels` / `feed` / `profile`) or toggling theme does not re-render `ThemeToggle`.
 
-| Hook # | Identifier | Component Location | Dependencies | Audited Behavior |
-| :---: | :--- | :--- | :--- | :--- |
-| **#1** | `syncToParent()` | `src/components/InputField.tsx` (lines 28–35) | `[localValue, value, onValueChange, onTraceStep]` | Logs `'useEffect #1: syncToParent()'` and invokes `onValueChange(localValue)` whenever `localValue !== value`. |
-| **#2** | `validateField()` | `src/components/SimpleForm.tsx` (lines 128–143) | `[formData, validationErrors, pushTraceStep]` | Logs `'useEffect #2: validateField()'`, evaluates `validateField(formData)`, and updates `validationErrors` if serialized errors changed. |
-| **#3** | `calcFormValidity()` | `src/components/SimpleForm.tsx` (lines 146–160) | `[validationErrors, formData, isFormValid, pushTraceStep]` | Logs `'useEffect #3: calcFormValidity()'` and updates boolean `isFormValid` when `Object.keys(validationErrors).length === 0 && formData.name.trim().length >= 3`. |
-| **#4** | `syncErrorsToChild()` | `src/components/SimpleForm.tsx` (lines 163–176) | `[validationErrors, childErrors, pushTraceStep]` | Logs `'useEffect #4: syncErrorsToChild()'` and copies `validationErrors` to `childErrors` prop passed down to `InputField`. |
-| **#5** | `autoScrollToError()` | `src/components/InputField.tsx` (lines 38–48) | `[error, onTraceStep]` | Logs `'useEffect #5: autoScrollToError()'` and calls `inputRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })` when `error` is truthy. |
+### 3.2. `AF-08` — Impure Reducer & `<StrictMode>` Double-Toggle Bug (Exercise 0.1)
+- **Failure Pattern**: Legacy AI-generated reducers mutate `state.theme` directly, invert the ternary (`state.theme === 'dark' ? 'dark' : 'light'`), or perform side-effects (`document.documentElement.dataset.theme = ...`, `localStorage.setItem(...)`) inside the reducer body. Under React 19 `<StrictMode>` (active in [`src/main.tsx`](./src/main.tsx)), React intentionally double-invokes reducer functions in development to surface impurities, causing double-toggles or corrupted DOM state.
+- **Root Cause**: Violating reducer purity `(state, action) => nextState` by embedding DOM side-effects or mutations inside `appReducer`.
+- **Implemented Fix**:
+  - [`src/context/appReducer.js`](./src/context/appReducer.js) implements a pure switch returning new immutable shallow-copied objects (`{ ...state, theme: state.theme === 'dark' ? 'light' : 'dark' }` and `{ ...state, activeTab: action.payload }`) with zero DOM or storage calls.
+  - DOM synchronization (`document.documentElement.dataset.theme = state.theme`) is isolated inside `useEffect(..., [state.theme])` in [`src/context/AppProvider.jsx`](./src/context/AppProvider.jsx).
 
-### 4.2. Cascading Re-renders & Execution Trace Accuracy Audit
-- **Conceptual Trace vs. Measured React 19 Commits**:
-  - The conceptual trace in `execution_trace.log` illustrates 5 chained `useEffect` dependency hops across the parent-child boundary (`InputField` → `SimpleForm` → `InputField`).
-  - In actual runtime execution under React 19, automatic state batching groups synchronous state updates (`setValidationErrors`, `setIsFormValid`, `setChildErrors`) scheduled within the same commit tick, and equality guards (`JSON.stringify(nextErrors) !== JSON.stringify(validationErrors)`) skip redundant re-renders when typing from `'a'` to `'ab'` (where the error message `"Name must contain at least 3 characters"` remains identical).
-  - [`src/components/ExecutionTrace.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/components/ExecutionTrace.tsx#L84-L108) explicitly separates the conceptual diagram from the live measured counters (`Observed InputField Renders`, `Observed SimpleForm Renders`, `Observed Effect Hook Executions`) and explains React 19 batching in the UI.
+### 3.3. `AF-09` — JSX `class=` Typo & Legacy Lab 4 Route Regression (Exercise 0.1)
+- **Failure Pattern**: Translating HTML snippets into JSX often leaves raw `class="..."` attributes (triggering React DOM warning `Invalid DOM property 'class'. Did you mean 'className'?`), or replaces `src/App.tsx` with a fresh Lab 5-only shell that deletes Lab 4's `HomePage`, `PeoplePage`, `PersonDetail`, `ValidationPage`, and `Skeleton` routes.
+- **Root Cause**: Unverified HTML-to-JSX pasting and destructive entry-file replacement.
+- **Implemented Fix**:
+  - Enforced `className=` across all JSX/TSX components (`ThemeToggle.jsx`, `EvidenceCard.jsx`, `EvidenceGrid.jsx`, `EvidencePage.jsx`, `App.tsx`); verified `0` JSX `class=` occurrences across `src/` (only static SVG assets in `src/assets/` use SVG `class=`).
+  - [`src/App.tsx`](./src/App.tsx) preserves 100% of Lab 4 routes (`/`, `/people`, `/people/:id`, `/validation` labeled `Lab 4`, and `*`), adding `/evidence` (`Lab 5: Evidence`), the `theme` / `activeTab` status pill, and `<ThemeToggle />`.
 
-### 4.3. Race Conditions Audit (MODE A: Legacy vs. MODE B: Protected)
-- Audited in [`src/components/SimpleForm.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/components/SimpleForm.tsx#L195-L296):
-  - **MODE A (`LEGACY`)**: Dispatches async validation where short invalid inputs (`"a"`, `650ms`) resolve slower than valid 3-character inputs (`"abc"`, `140ms`). In automated headless Chrome testing, running the rapid typing burst `"a" → "ab" → "abc"` caused Request `#3 ("abc")` to resolve first at `140ms` (`VALID`), followed by Request `#1 ("a")` resolving last at `650ms` (`STALE_OVERWROTE`), corrupting the displayed state for `"abc"` with `INVALID: "a" must contain at least 3 characters`.
-  - **MODE B (`PROTECTED`)**: Compares each request's sequence number `seq` against `latestRaceSeqRef.current` (`const isStale = seq < latestRaceSeqRef.current`). Out-of-order responses `#1 ("a")` and `#2 ("ab")` are marked `IGNORED_STALE`, preserving the valid state `[Req #6 for "abc"] → VALID: "abc" accepted`.
+### 3.4. `AF-10` — Derived Pagination Stored in Secondary `useEffect` (Exercise 0.2)
+- **Failure Pattern**: Implementing pagination with a secondary `useState([])` for `visibleItems` synchronized via `useEffect(() => { setVisibleItems(clips.slice(...)) }, [clips, page])`, plus another `useEffect(() => { setPage(1) }, [activeTab])` to reset the page on tab switches. This violates the **Zero-`useEffect` Law**, doubles render passes, causes a one-frame flash of stale items from the previous tab/page, and triggers `react-hooks/set-state-in-effect` lint failures.
+- **Root Cause**: Treating synchronous mathematical slices and tab-scoped state resets as asynchronous side-effects instead of render-pass derivations and React component keys.
+- **Implemented Fix**:
+  - [`src/components/EvidenceGrid.jsx`](./src/components/EvidenceGrid.jsx) computes `totalPages`, `startIdx`, and `visibleItems` directly during the render pass with **zero** `useEffect` hooks.
+  - [`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx) computes `filteredClips = clips.filter(clip => clip.tab === activeTab)` directly during render and resets page to `1` on tab changes by keying `<EvidenceTabView key={activeTab} clips={filteredClips} />`, using `useEffect` solely for the initial external data-load simulation with `isCancelled` + `clearTimeout` cleanup.
 
-### 4.4. Infinite Loop Risk Audit
-- Audited in [`src/components/SimpleForm.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/components/SimpleForm.tsx#L25-L31):
-  - Displays the dangerous code pattern `useEffect(() => { setFormState({ ...formState }); });` inside a non-executing `<pre className="ex13-code-fixture">` block with the explicit warning banner `"Demonstration only – intentionally unsafe code is not executed."`, preventing application crashes while explaining why allocating a new object reference on every render triggers `Uncaught Error: Maximum update depth exceeded`.
+### 3.5. `AF-11` — Uninitialized `useState()` & Unstable Index Keys (Exercise 0.2)
+- **Failure Pattern**: Calling `useState()` without an initial empty array leaves `clips` as `undefined`, throwing `TypeError: Cannot read properties of undefined (reading 'length' / 'slice')` on initial mount before data arrives. Using `Math.ceil(0 / pageSize)` produces `0` total pages, and mapping cards with `key={index}` reuses DOM state across different clips when paging or switching tabs.
+- **Root Cause**: Unsafe initial state and non-unique reconciliation keys.
+- **Implemented Fix**:
+  - [`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx) initializes `const [clips, setClips] = useState([]);`.
+  - [`src/components/EvidenceGrid.jsx`](./src/components/EvidenceGrid.jsx) guards empty lists with `Math.ceil(clips.length / pageSize) || 1` and binds stable unique entity keys `key={clip._id}` from [`src/data/clips.js`](./src/data/clips.js).
 
----
-
-## 5. AI Failure Categories
-
-| ID | Failure | Root Cause | Impact | Detection | Prevention |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **AF-01** | **Destructive App Entry Overwrite** | AI initially replaced `src/App.tsx` with a standalone Exercise 1.3 component instead of integrating `/validation` into the existing React Router v7 `<Routes>` tree. | Temporarily broke Exercise 1.1 (`React.lazy` + `Skeleton`) and Exercise 1.2 (`/people/:id` master-detail routes). | Detected via `git show HEAD:src/App.tsx` inspection and route regression check. | Enforce **Strict Project Preservation Rules** (`project-rules.md` Section 5 & 7): inspect `App.tsx` first and only add child `<Route path="validation">` entries. |
-| **AF-02** | **Ref Mutation During Render (`react-hooks/refs`)** | AI placed `renderCountRef.current += 1` directly inside the component body of `SimpleForm.tsx` during render. | Caused `npm run lint` to fail with `2 errors` (`Cannot access/update ref value during render`). | Caught immediately by running `npm run lint` (`eslint-plugin-react-hooks` v7). | Never read or mutate `.current` during render; update telemetry counters inside `useEffect` or event callbacks. |
-| **AF-03** | **Unannotated Synchronous `setState` in `useEffect` (`react-hooks/set-state-in-effect`)** | React Hooks ESLint v7 flags synchronous `setState` calls inside `useEffect` bodies because they cause cascading renders (the exact anti-pattern Exercise 1.3 demonstrates). | Caused `npm run lint` to fail with `3 errors` in `SimpleForm.tsx` (`useEffect #2, #3, #4`) and `1 error` in `InputField.tsx`. | Caught by `npm run lint` gate before commit. | Remove unnecessary sync effect in `InputField.tsx`, and document intentional anti-pattern hooks in `SimpleForm.tsx` with scoped `// eslint-disable-next-line react-hooks/set-state-in-effect` justifications. |
-| **AF-04** | **Ignored `.log` Artifact in `.gitignore`** | Standard Vite `.gitignore` includes `*.log`, causing `git add execution_trace.log` to fail with exit code `1`. | Blocked staging of required `execution_trace.log` and `docs/exercise-1.3/execution_trace.log` files. | Caught during Git staging (`The following paths are ignored by one of your .gitignore files: execution_trace.log`). | Verify `git status` after staging and use `git add -f` for required `.log` deliverable artifacts. |
-| **AF-05** | **Dev Server Not Running (`ERR_CONNECTION_REFUSED`)** | User opened `http://localhost:5173` while the Vite dev server process was not running in the background. | Browser displayed `This site can't be reached (localhost refused to connect)`. | Reported via user screenshot and verified by starting `npm run dev -- --port 5173`. | Always verify active dev/preview server processes before instructing browser navigation. |
-| **AF-06** | **Conceptual vs. Measured Render Count Conflation** | Assuming 5 chained `useEffect` hooks always produce 5 physical DOM commits per keystroke without accounting for React 19 automatic batching or equality guards. | Misleading telemetry if "5 renders" is hardcoded as a measured runtime metric. | Detected by comparing actual `InputField` and `SimpleForm` render counters during typing (`'a'` → `'ab'` → `'abc'`). | Track and display actual component renders separately from effect hook executions in `ExecutionTrace.tsx`. |
-
----
-
-## 6. Verification Matrix
-
-All requirements below were executed and verified against the actual running application (`tsc -b && vite build`, `eslint .`, and headless Google Chrome via Playwright):
-
-| Exercise | Requirement | Verification Method | Expected Result | Actual Result | Status |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| **Ex 1.1** | `React.lazy()` dynamic import of `PersonDetail` | `npm run build` chunk inspection | Separate JS/CSS chunk emitted for `PersonDetail` | Emitted `dist/assets/PersonDetail-osYEGf6f.js` (`0.97 kB`) and `PersonDetail-mlLM2bRR.css` (`1.98 kB`) | **PASS** |
-| **Ex 1.1** | Accessible `<Suspense fallback={<Skeleton />}>` | Inspect `src/Skeleton.tsx` & DOM attributes | `aria-busy="true"`, `aria-live="polite"`, `aria-label="Loading person details"` | `<section class="skeleton-card" aria-busy="true" aria-live="polite" aria-label="Loading person details">` verified | **PASS** |
-| **Ex 1.2** | Shared layout with `<Outlet />` and active `<NavLink>` | Navigate `/`, `/people`, `/validation` in Chrome | Active link receives `.nav-link.active`; layout header/footer persist | Verified across all 3 navigation links with `end` on `/` | **PASS** |
-| **Ex 1.2** | Safe `useParams()` & `people.find()` on `/people/:id` | Navigate to `http://localhost:4173/people/2` | Renders `Nguyen Bao Chinh`, `Student`, `Information Technology`, `Active` inside `<dl class="person-details">` | Rendered exact `<dl>/<dt>/<dd>` attributes for ID `"2"` | **PASS** |
-| **Ex 1.2** | Robust 404 fallback on invalid person ID | Navigate to `http://localhost:4173/people/999` | Displays `404 - Person Not Found` with `ID: "999"` and recovery link without crashing | Rendered `<div class="not-found-state" role="alert">404 - Person Not Found</div>` | **PASS** |
-| **Ex 1.2** | Responsive Master-Detail CSS Grid | Inspect `.people-layout` in `src/App.css` | `grid-template-columns: minmax(280px, 1fr) 2fr` on desktop; `1fr` at `<=768px` | Verified in `src/App.css` lines 120–130 | **PASS** |
-| **Ex 1.3** | Five chained `useEffect` hooks (#1–#5) | Inspect `InputField.tsx` & `SimpleForm.tsx` + Console logs | All 5 hooks (`syncToParent`, `validateField`, `calcFormValidity`, `syncErrorsToChild`, `autoScrollToError`) execute and log | All 5 hooks verified in source code, Console logs, and `ExecutionTrace` stream | **PASS** |
-| **Ex 1.3** | **TC01**: Empty input validation | Load `/validation` with empty input `""` | Displays `⚠ Name is required`; Form Validity is `Invalid`; Submit disabled | Displayed `⚠ Name is required` and `Invalid` status | **PASS** |
-| **Ex 1.3** | **TC02 & TC03**: Short invalid inputs `"a"` and `"ab"` | Type `"a"` then `"ab"` into `#full-name-input` | Displays `⚠ Name must contain at least 3 characters`; Submit disabled | Displayed `⚠ Name must contain at least 3 characters` for both `"a"` and `"ab"` | **PASS** |
-| **Ex 1.3** | **TC04, TC05 & TC06**: Valid inputs `"abc"` and `"Nguyen Bao Chinh"` + Submit | Type `"abc"`, then `"Nguyen Bao Chinh"`, click Submit | Error clears, status becomes `Valid`, Submit displays `✓ Form submitted successfully for "Nguyen Bao Chinh"!` | Status changed to `Valid` and green banner confirmed submission | **PASS** |
-| **Ex 1.3** | **TC07 & Race Condition MODE A (Legacy)** | Trigger rapid typing burst (`"a"` 650ms → `"ab"` 400ms → `"abc"` 140ms) in Mode A | Stale Request `#1 ("a")` resolves last and overwrites valid `"abc"` state (`STALE_OVERWROTE`) | Displayed `[Req #1 for "a"] → INVALID` and `🚨 STATE CORRUPTION DETECTED (MODE A)` | **PASS** |
-| **Ex 1.3** | **Race Condition MODE B (Protected)** | Trigger rapid typing burst (`"a"` → `"ab"` → `"abc"`) in Mode B | Sequence ID guard (`latestRaceSeqRef.current`) ignores stale `#1` and `#2` (`IGNORED_STALE`), keeping `"abc"` valid | Displayed `[Req #6 for "abc"] → VALID: "abc" accepted` and `✓ STALE RESPONSES IGNORED (MODE B)` | **PASS** |
-| **Ex 1.3** | **Infinite Loop Risk** safe isolation | Inspect Infinite Loop Risk card on `/validation` | Displays `setFormState({ ...formState })` fixture and warning `"Demonstration only – intentionally unsafe code is not executed."` | Verified non-executing code block and safety banner; zero runtime crash | **PASS** |
-| **Ex 1.3** | Required `execution_trace.log` file & Responsive `375px` layout | Inspect `docs/exercise-1.3/execution_trace.log` & test `375x900` viewport | Log file exists with full trace; `scrollWidth > clientWidth` is `false` at `375px` | File verified at `docs/exercise-1.3/execution_trace.log`; `375px` horizontal overflow: `false` | **PASS** |
+### 3.6. `AF-12` — Rigid `800px` Wrappers, `100vh` Clipping & Sub-44px Touch Targets (Exercise 0.2)
+- **Failure Pattern**: Hardcoding `max-width: 800px` on the root wrapper wastes wide viewports, `100vh` causes vertical overflow behind mobile browser toolbars, viewport `@media` queries break component modularity inside narrower containers, and small buttons (`< 44×44px`) fail touch accessibility ergonomics.
+- **Root Cause**: Viewport-only legacy CSS (`React 7` layout bug) instead of intrinsic fluid sizing and CSS Container Queries.
+- **Implemented Fix**:
+  - [`src/index.css`](./src/index.css) and [`src/styles/lab5.css`](./src/styles/lab5.css) enforce `width: 100%; max-width: 100%; min-height: 100dvh;` on `#root` and `.app-container`, with fluid `padding: clamp(1rem, 2.5vw, 2.5rem)`.
+  - `.evidence-container` declares `container-type: inline-size; container-name: evidence;`, driving `@container evidence (min-width: 480px)` (2 columns) and `@container evidence (min-width: 840px)` (3 columns) with `cqi` spacing/typography (`clamp(0.75rem, 2cqi, 1.5rem)`).
+  - `.nav-link`, `.lab5-toggle-btn`, `.lab5-tab-btn`, and `.lab5-page-btn` enforce `min-width: 44px; min-height: 44px;`.
 
 ---
 
-## 7. Lessons Learned
+## 4. Complete AI Failure Summary Table
 
-1. **Single Source of Truth Over Parent-Child State Mirroring**: Maintaining `localValue` inside `InputField` alongside `formData.name` in `SimpleForm` requires bidirectional `useEffect` synchronization (`useEffect #1` and `useEffect #4`), doubling render passes and creating tight coupling. Controlled inputs should lift state to a single owner and pass `value` and `onChange` directly.
-2. **Derive State During Render Instead of Chaining `useEffect`**: Synchronous values like `validationErrors` (`useEffect #2`) and `isFormValid` (`useEffect #3`) are pure functions of `formData`. Computing them inline during render (or via `useMemo` when expensive) eliminates 3 out of the 5 chained `useEffect` hooks and prevents cascading re-renders entirely.
-3. **Always Guard Asynchronous Effects Against Out-of-Order Resolution**: Network or asynchronous validation effects must track a monotonically increasing request sequence ID (`latestRaceSeqRef.current`) or an `AbortController` / cleanup boolean flag (`let ignore = false; return () => { ignore = true; }`) so slow stale responses cannot overwrite newer user input.
-4. **Enforce Static Analysis Gates (`eslint-plugin-react-hooks` v7)**: Modern React Hooks lint rules (`react-hooks/refs` and `react-hooks/set-state-in-effect`) catch both ref mutations during render and cascading synchronous `setState` calls inside effects at build time before they reach production.
+| ID | Failure | Exercise | Root Cause | Fix Applied |
+| :--- | :--- | :---: | :--- | :--- |
+| **AF-07** | Monolithic Context Re-render Cascade | Ex 0.1 | Single `{ state, dispatch }` provider value | Split `AppStateContext` / `AppDispatchContext` + `memo(ThemeToggle)` |
+| **AF-08** | Impure Reducer & StrictMode Double-Toggle | Ex 0.1 | DOM side-effect or mutation inside reducer | Pure `appReducer` + `useEffect` `dataset.theme` sync |
+| **AF-09** | JSX `class=` Typo & Legacy Regression | Ex 0.1 | Raw HTML `class=` or deleting Lab 4 routes | Strict `className=` + preserve all Lab 4 routes in `src/App.tsx` |
+| **AF-10** | Derived Pagination in Secondary `useEffect` | Ex 0.2 | `useState` + `useEffect` for `visibleItems` / `page` reset | Render-pass derivation in `EvidenceGrid` + `key={activeTab}` remount |
+| **AF-11** | Uninitialized `useState()` & Index Keys | Ex 0.2 | `useState()` undefined & `key={index}` | `useState([])`, `Math.ceil(...) || 1`, and `key={clip._id}` |
+| **AF-12** | Rigid `800px` Layout & `<44px` Targets | Ex 0.2 | Fixed container width, `100vh`, viewport-only CSS | `100dvh`, fluid root, `@container evidence` + `cqi`, `min-width/height: 44px` |
+
+---
+
+## 5. Verification Matrix
+
+The checks below reflect verified execution outputs observed in this workspace (`24520225_NguyenBaoChinh_Lab05_EX1`):
+
+| Scope | Requirement | Verification Method | Verified Result | Status |
+| :---: | :--- | :--- | :--- | :---: |
+| **Build** | TypeScript + Vite production bundle | `npm run build` (`tsc -b && vite build`) | Exited `0`; transformed `44 modules`, emitted `dist/assets/PersonDetail-*.js` (`0.97 kB`), `PersonDetail-*.css` (`1.98 kB`), `index-*.js` (`290.48 kB`), `index-*.css` (`19.38 kB`) | **PASS** |
+| **Lint** | ESLint v10 + `react-hooks` v7 + `react-refresh` | `npm run lint` (`eslint .`) | Exited `0` (`0 errors, 0 warnings`) | **PASS** |
+| **Ex 0.1** | Pure `appReducer(state, action)` & Split Context | Source audit of `appReducer.js`, `AppProvider.jsx`, `ThemeToggle.jsx` | Zero state mutation or DOM calls in `appReducer.js`; `dataset.theme` synced in `useEffect`; `ThemeToggle` uses `memo` + `useAppDispatch()` only | **PASS** |
+| **Ex 0.1** | Zero JSX `class=` typos & Lab 4 preservation | `grep -rn 'class=' src/` & `src/App.tsx` inspection | `0` JSX/TSX `class=` attributes (only static SVG files in `src/assets/`); routes `/`, `/people`, `/people/:id`, `/validation` (`Lab 4`), `/evidence`, `*` all preserved | **PASS** |
+| **Ex 0.2** | Zero-`useEffect` pagination & `useState([])` + `clip._id` | Source audit of `EvidenceGrid.jsx`, `EvidencePage.jsx`, `clips.js` | `EvidenceGrid` has zero `useEffect` hooks, computes `totalPages`/`startIdx`/`visibleItems` in render, binds `key={clip._id}`; `EvidencePage` uses `useState([])` & `key={activeTab}` over 27 `MOCK_CLIPS` (`13` reels, `7` feed, `7` profile) | **PASS** |
+| **Ex 0.2** | `100dvh`, `@container evidence`, `cqi` & `44×44px` targets | CSS audit of `src/index.css` & `src/styles/lab5.css` | `#root`/`.app-container` use `width: 100%; max-width: 100%; min-height: 100dvh`; `.evidence-container` defines `container-type: inline-size; container-name: evidence`; breakpoints at `480px` (2-col) and `840px` (3-col); `.nav-link`, `.lab5-toggle-btn`, `.lab5-tab-btn`, `.lab5-page-btn` enforce `min-width: 44px; min-height: 44px` | **PASS** |
+| **Git** | Clean atomic commit history | `git log --oneline` & `git status --short` | Verified commits `61c5db6` (baseline), `da0e1e8` (Ex 0.1), `f4b3b62` (Ex 0.2 pagination), `9130ba3` (Ex 0.2 CSS), plus `docs(lab5)` commit | **PASS** |
+| **Runtime** | Vite dev server & live Chrome DevTools inspection | `npm run dev` & Chrome DevTools MCP probe | Vite dev server ready at `http://localhost:5173/`; automated Chrome DevTools inspection requires Chrome remote debugging (`chrome://inspect/#remote-debugging`, `DevToolsActivePort` not active in host Chrome session) — manual browser verification on `http://localhost:5173/` recommended when remote debugging is off | **PARTIAL** |

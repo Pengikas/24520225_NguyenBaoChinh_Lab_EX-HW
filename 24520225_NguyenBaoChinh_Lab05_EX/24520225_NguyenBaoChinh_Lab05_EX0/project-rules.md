@@ -1,138 +1,119 @@
-# Project Governance & Workflow Protocols — Lab 04 (`project-rules.md`)
+# Project Governance & Workflow Protocols — Lab 05 (`project-rules.md`)
 
 > **MANDATORY ENGINEERING GOVERNANCE CONTRACT**
-> This document establishes the non-negotiable development workflow, atomic Git commit policies, verification gates, code quality standards, AI collaboration constraints, and evidence governance for **Lab 04 (Exercises 1.1, 1.2, and 1.3)**.
+> This document defines the non-negotiable architectural mandates, 4-Stage Contract-First workflow, atomic Git commit policies, verification gates, and evidence governance for **Lab 05 — Part 1 (Exercises 0.1 & 0.2)** built cumulatively on the **Lab 04 (`Ex 1.1 → Ex 1.2 → Ex 1.3`)** baseline.
 >
 > Companion Documents:
-> - [`PROJECT_STRUCTURE.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/PROJECT_STRUCTURE.md) — Verified repository architecture, directory tree, routing, and component contracts.
-> - [`TASK_DECOMPOSITION.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/TASK_DECOMPOSITION.md) — Milestone breakdown (`G0`–`G4`) executing the 4-Stage Contract-First Loop.
-> - [`AI_FAILURE_AUDIT.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/AI_FAILURE_AUDIT.md) — Root-cause audit of AI failure modes and empirical verification matrix.
+> - [`PROJECT_STRUCTURE.md`](./PROJECT_STRUCTURE.md) — Verified repository architecture, directory tree, data flow, and route map.
+> - [`TASK_DECOMPOSITION.md`](./TASK_DECOMPOSITION.md) — Milestone breakdown (`G0`–`G8`) executing the 4-Stage Contract-First Loop.
+> - [`AI_FAILURE_AUDIT.md`](./AI_FAILURE_AUDIT.md) — Root-cause audit of Lab 4 & Lab 5 AI failure modes and verification matrix.
 
 ---
 
 ## 1. Strict 4-Stage Contract-First Loop
 
-All feature implementation and architectural refactoring must execute the **Strict 4-Stage Contract-First Loop**. No production code may be written before stages `[1] Contract` and `[2] Fail Test` are established (except when auditing or documenting pre-existing implementations).
+All feature work and refactoring across Lab 4 and Lab 5 must execute the **Strict 4-Stage Contract-First Loop**:
 
 ```text
 ┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
 │   [1] CONTRACT   │ ──► │  [2] FAIL TEST   │ ──► │  [3] IMPLEMENT   │ ──► │   [4] REFACTOR   │
-│  Define API &    │     │  Write failing   │     │  Write minimal   │     │  Clean code &    │
-│  Interface Spec  │     │  automated test  │     │  code to pass    │     │  keep tests green│
+│  Define reducers,│     │  Verify failing  │     │  Write minimal   │     │  Modularize CSS  │
+│  contexts, props │     │  state, lint or  │     │  pure code to    │     │  & keep build/   │
+│  & route specs   │     │  layout defect   │     │  satisfy contract│     │  lint gates green│
 └──────────────────┘     └──────────────────┘     └──────────────────┘     └──────────────────┘
 ```
 
 ### Stage Protocol
-1. **`[1] Contract` — Define API and Interface Specification**:
-   - Explicitly declare TypeScript interfaces (`SkeletonProps`, `Person`, `PersonDetailProps`, `InputFieldProps`, `FormData`, `FormErrors`, `TraceLogEntry`, `RaceRequestEntry`), route URL contracts (`/`, `/people`, `/people/:id`, `/validation`, `*`), and required function names (`syncToParent`, `validateField`, `calcFormValidity`, `syncErrorsToChild`, `autoScrollToError`).
-   - Document boundary and edge conditions (empty input `""`, short input `"a"`/`"ab"`, valid input `"abc"`, invalid route param `/people/999`, out-of-order async latency, mutual state dependency loops).
-2. **`[2] Fail Test` — Write Failing Automated Tests / Checks**:
-   - Verify that the target check fails for the expected reason before writing implementation code.
-   - Record the failing evidence (e.g., missing code-split chunk, unhandled `undefined` entity lookup on `/people/999`, ESLint `react-hooks` error, or stale validation overwrite in Legacy Mode A).
-3. **`[3] Implement` — Write Minimal Code Satisfying Tests**:
-   - Write the minimum necessary React + TypeScript implementation to satisfy the contract and turn the failing check green.
-   - Preserve all previous exercise routes, components, and required identifiers.
-   - Do not introduce unnecessary third-party dependencies.
-4. **`[4] Refactor` — Clean Code While Maintaining Green Tests**:
-   - Improve readability, extract modular subcomponents (`ArchitecturalFlaws`, `ExecutionTrace`, `InputField`, `SimpleForm`), and consolidate responsive CSS Grid rules.
-   - Re-run all verification gates (`npm run lint`, `npm run build`, browser verification) to ensure zero regressions.
+1. **`[1] Contract` — Define API, Context, Component & Layout Specifications**:
+   - Declare exact identifiers (`appReducer`, `AppStateContext`, `AppDispatchContext`, `AppProvider`, `useAppState`, `useAppDispatch`, `ThemeToggle`, `EvidenceGrid`, `EvidenceCard`, `EvidencePage`, `MOCK_CLIPS`), route contracts (`/`, `/people`, `/people/:id`, `/validation`, `/evidence`, `*`), and layout breakpoints (`@container evidence` at `480px` and `840px`, `44×44px` minimum targets).
+2. **`[2] Fail Test` — Confirm Defect or Anti-Pattern Before Implementation**:
+   - Reproduce or verify the failure condition (monolithic context re-renders, reducer side-effect double-firing under `<StrictMode>`, JSX `class=` warning, secondary `useEffect` slice flash, `useState()` undefined crash, rigid `800px` wrapper overflow).
+3. **`[3] Implement` — Write Minimal, Pure Code Satisfying the Contract**:
+   - Implement the minimal React + JS/TS solution while preserving 100% of inherited Lab 4 routes, components, and identifiers.
+4. **`[4] Refactor` — Clean Code & Modularize Styles While Keeping Gates Green**:
+   - Keep Lab 5 CSS modular in [`src/styles/lab5.css`](./src/styles/lab5.css) and [`src/index.css`](./src/index.css) without breaking [`src/App.css`](./src/App.css), and re-run `npm run lint` and `npm run build`.
 
 ---
 
-## 2. Atomic Git Commits
+## 2. Mandatory Lab 05 Architectural & Code Quality Rules
 
-Every meaningful milestone or documentation artifact must be recorded as an isolated, atomic Git commit.
+### 2.1. Pure Reducer Mandate (Exercise 0.1)
+- Every reducer (`appReducer(state, action)` in [`src/context/appReducer.js`](./src/context/appReducer.js)) **MUST** be a strictly pure function `(state, action) => nextState`.
+- **FORBIDDEN inside reducers**: mutating `state` properties or arrays in place, accessing or mutating `document` / `window`, reading or writing `localStorage`, scheduling timers, or dispatching network calls.
+- Side-effects triggered by state transitions (such as syncing `document.documentElement.dataset.theme = state.theme`) **MUST** live inside `useEffect` inside [`AppProvider`](./src/context/AppProvider.jsx).
 
-### 2.1. Mandatory Conventional Commit Syntax
+### 2.2. Split Context Rule (Exercise 0.1)
+- Whenever a Context carries state that updates during live user interaction or data refreshes alongside a `dispatch` function, **MUST** split into two separate providers:
+  - `AppStateContext` (`value={state}`)
+  - `AppDispatchContext` (`value={dispatch}`)
+- Dispatch-only components (such as [`ThemeToggle`](./src/components/ThemeToggle.jsx)) **MUST** subscribe exclusively via `useAppDispatch()` and be wrapped in `React.memo` so they never re-render when `theme` or `activeTab` changes.
+
+### 2.3. Zero-`useEffect` Law for Derived State (Exercise 0.2)
+- **FORBIDDEN**: storing derived values (`filteredClips`, `totalPages`, `startIdx`, `visibleItems`) in secondary `useState` hooks synchronized by `useEffect`, or calling `setPage(1)` inside a `useEffect` on tab changes.
+- **MANDATORY**:
+  - Compute derived values synchronously during the render pass (as in [`EvidenceGrid.jsx`](./src/components/EvidenceGrid.jsx) and [`EvidencePage.jsx`](./src/pages/EvidencePage.jsx)).
+  - Initialize array state safely with `useState([])` and guard empty pagination denominators (`Math.ceil(clips.length / pageSize) || 1`).
+  - Reset child pagination state on category changes declaratively using a React `key` prop (`<EvidenceTabView key={activeTab} ... />`).
+  - Always bind stable unique entity keys (`key={clip._id}`), never `key={index}`.
+
+### 2.4. Responsive Layout, JSX & Accessibility Standards (Exercises 0.1 & 0.2)
+- **No Rigid `800px` Containers**: Never cap `#root` or `.app-container` at a fixed `800px` width; use `width: 100%; max-width: 100%; min-height: 100dvh;` with fluid `clamp(...)` padding.
+- **CSS `@container` Queries & `cqi` Units**: Reusable grids (`.evidence-container` / `.grid-layout`) **MUST** use `container-type: inline-size` and `@container` breakpoints (`480px` → 2 columns, `840px` → 3 columns) with `cqi` spacing/typography.
+- **Minimum `44×44px` Touch Targets**: Interactive buttons and nav links (`.nav-link`, `.lab5-toggle-btn`, `.lab5-tab-btn`, `.lab5-page-btn`) **MUST** enforce `min-width: 44px; min-height: 44px;`.
+- **JSX & A11y Discipline**: Always use `className=` in JSX/TSX (never `class=`), preserve WAI-ARIA attributes (`aria-busy`, `aria-live`, `aria-label`, `role="tablist"`, `aria-selected`, `aria-current="page"`, `<dl>/<dt>/<dd>`), and never mutate `.current` during render (`react-hooks/refs`).
+
+### 2.5. Non-Destructive Inheritance Rule (Lab 4 → Lab 5)
+- **NEVER** delete, rename, or break inherited Lab 4 files, exported symbols, or routes (`/`, `/people`, `/people/:id`, `/validation` under the `Lab 4` nav link, and `*`).
+- Keep Lab 4 stylesheets ([`src/App.css`](./src/App.css), [`src/PersonDetail.css`](./src/PersonDetail.css), [`src/Skeleton.css`](./src/Skeleton.css)) intact and layer Lab 5 rules cleanly via [`src/styles/lab5.css`](./src/styles/lab5.css).
+
+---
+
+## 3. Atomic Conventional Commits
+
+Every milestone or documentation update must be recorded as an isolated, atomic Git commit using Conventional Commits syntax:
 
 ```text
-docs: define project governance
-docs: document project structure
-docs: add task decomposition
-docs: record AI failure audit
-
-feat: implement exercise 1.1
-feat: implement exercise 1.2 routing
-feat: implement exercise 1.3 validation demo
-
-test: add exercise 1.1 tests
-test: add exercise 1.2 route tests
-test: add exercise 1.3 validation tests
-
-fix: correct route fallback
-fix: prevent stale validation updates
-refactor: simplify form state management
+chore: migrate Lab 4 Exercise 1.3 codebase as Lab 5 baseline
+feat(ex0.1): implement pure appReducer, split AppStateContext/AppDispatchContext, and dataset.theme sync
+feat(ex0.2): add zero-useEffect pagination in EvidenceGrid with useState([]) and clip._id keys
+style(ex0.2): replace rigid containers with 100dvh, CSS @container units, and 44x44px touch targets
+docs(lab5): update governance, structure, task decomposition, and AI failure audit for Ex 0.1 & 0.2
 ```
 
-### 2.2. Commit Hygiene Rules
-- **One Isolated Scope Per Commit**: Each commit must address a single logical milestone or file scope.
-- **No Unrelated File Changes**: Never bundle unrelated edits or temporary scratch files into a commit.
-- **No Giant Monolithic Commits**: Break multi-part deliverables into distinct component, routing, styling, and documentation commits.
-- **Immutable History**:
-  - **NEVER** amend existing commits (`git commit --amend` is forbidden on published/historical commits).
-  - **NEVER** rewrite Git history (`git rebase -i`, `git reset --hard`, `git filter-branch` are forbidden).
-  - **NEVER** delete previous commits.
-  - **NEVER** force push (`git push --force` is forbidden).
-- **Pre- and Post-Commit Inspection**: Always inspect `git status --short` before staging and verify `git log -n 1 --stat` immediately after committing.
+### Commit Hygiene Rules
+- **One Scope Per Commit**: Isolate migration, Ex 0.1 logic, Ex 0.2 pagination, Ex 0.2 CSS, and Lab 5 documentation into dedicated commits.
+- **Pre- and Post-Commit Verification**: Inspect `git status --short` before staging, stage explicit file paths when unrelated edits exist, and inspect `git log --oneline` after committing.
+- **Relative Documentation Links**: All companion links inside `.md` documentation files must use relative `./...` paths (no machine-local `file://` URLs or Lab 4 folder paths).
 
 ---
 
-## 3. Mandatory Verification Gates
+## 4. Mandatory Verification Gates
 
-No code or documentation commit may be finalized until all seven verification gates pass:
+No milestone or documentation commit may be finalized until these verification gates pass:
 
 | Gate # | Verification Gate | Command / Method | Required Passing Criterion |
 | :---: | :--- | :--- | :--- |
-| **Gate 1** | **Static Analysis & Linting** | `npm run lint` (`eslint .`) | Exit code `0` (`0 errors, 0 warnings`). |
-| **Gate 2** | **TypeScript & Production Bundle** | `npm run build` (`tsc -b && vite build`) | Exit code `0`; lazy chunks emitted cleanly into `dist/assets/`. |
-| **Gate 3** | **Browser Console Cleanliness** | Headless Chrome / DevTools Console check | Zero uncaught runtime exceptions or React key/prop warnings during normal operation; required effect logs observable. |
-| **Gate 4** | **Functional Regression Check** | Route & interaction verification | Exercise 1.1 (`React.lazy` + `Skeleton`), Exercise 1.2 (`/`, `/people/2`, `/people/999` 404 fallback), and Exercise 1.3 (`/validation` TC01–TC07, Race Mode A/B, Infinite Loop fixture) all function. |
-| **Gate 5** | **Responsive Viewport Check** | `375px` mobile & `1440px` desktop viewports | CSS Grid layouts adapt cleanly (`minmax(280px, 1fr) 2fr` → `1fr`); `scrollWidth <= clientWidth` at `375px`. |
-| **Gate 6** | **Changed Files & Diff Audit** | `git status --short` & `git diff --check` | Zero conflict markers, zero trailing whitespace errors, and all file paths verified. |
-| **Gate 7** | **Scope Isolation Check** | `git diff --staged` | Only files belonging to the current atomic task are staged. |
+| **Gate 1** | **TypeScript & Production Bundle** | `npm run build` (`tsc -b && vite build`) | Exit code `0`; `dist/assets/PersonDetail-*.js` & main bundle build cleanly. |
+| **Gate 2** | **Static Analysis & Linting** | `npm run lint` (`eslint .`) | Exit code `0` (`0 errors, 0 warnings`). |
+| **Gate 3** | **JSX `class=` & Anti-Pattern Audit** | `grep -rn 'class=' src/` & code review | `0` JSX/TSX `class=` typos; pure `appReducer`; zero `useEffect` in `EvidenceGrid`. |
+| **Gate 4** | **Lab 4 Regression Check** | Route & component check | `/`, `/people`, `/people/:id` (`React.lazy` + `Skeleton` + `NotFoundState`), and `/validation` (`Lab 4`) remain fully functional. |
+| **Gate 5** | **Lab 5 Ex 0.1 & 0.2 Contract Check** | DOM / Console / Layout check (`http://localhost:5173/`) | `data-theme` toggles `dark` ↔ `light` once per click under `<StrictMode>`; `ThemeToggle` does not re-render on tab switches; pagination resets via `key={activeTab}`; `@container evidence` switches 1/2/3 cols; buttons ≥ `44×44px`. |
+| **Gate 6** | **Documentation Link Hygiene** | `grep` check on `*.md` | Zero stale `Lab04_Exercise1.3` paths or `file://` links inside markdown docs; all cited file names and commit hashes verified from workspace. |
+| **Gate 7** | **Scope Isolation Check** | `git status --short` & `git diff --staged --name-only` | Only files belonging to the current atomic commit are staged. |
 
 ---
 
-## 4. Code Quality Rules
+## 5. AI Collaboration & Evidence Governance
 
-1. **Functional React Components & Hooks**: Use modern functional components with explicit TypeScript interfaces. Never access or mutate `useRef.current` values synchronously during component render (`react-hooks/refs`).
-2. **Preserve Required Identifiers**: Maintain exact coursework identifiers:
-   - Exercise 1.1 & 1.2: `PersonDetail`, `Skeleton`, `MainLayout`, `HomePage`, `PeoplePage`, `NotFoundPage`, `NotFoundState`, `people.find()`.
-   - Exercise 1.3: `InputField`, `SimpleForm`, `ExecutionTrace`, `ArchitecturalFlaws`, `syncToParent()`, `validateField()`, `calcFormValidity()`, `syncErrorsToChild()`, `autoScrollToError()`, `latestRaceSeqRef.current`.
-3. **State Management Discipline**:
-   - Outside of the intentional Exercise 1.3 legacy anti-pattern demonstration, never duplicate state across parent and child components and never chain `useEffect` hooks to compute synchronous derived values.
-   - Inside Exercise 1.3's intentional anti-pattern demonstration, include equality guards (`JSON.stringify(nextErrors) !== JSON.stringify(validationErrors)`) so the live application remains interactive and does not lock up the browser tab.
-4. **Asynchronous Safety**: Always protect asynchronous state updates against race conditions using monotonically increasing request sequence IDs (`latestRaceSeqRef.current`) or `AbortController` cleanup callbacks.
-5. **Semantic HTML & Accessibility (A11y)**:
-   - Use `<dl>`, `<dt>`, and `<dd>` for entity attribute pairs in `PersonDetail`.
-   - Use `aria-busy="true"`, `aria-live="polite"`, and `aria-label` on `Skeleton`.
-   - Bind form `<label htmlFor>` to `<input id>`, and use `aria-invalid`, `aria-describedby`, and `role="alert"` for validation error messages.
+1. **Inspect Before Acting**: Read actual files (`package.json`, `src/App.tsx`, `git log --oneline`) before writing code or documentation.
+2. **Zero Fabrication Tolerance**: Never fabricate commit hashes, package versions, file paths, or runtime test results. If a live browser check could not run (e.g., Chrome remote debugging disabled), report the exact limitation honestly and record only verified CLI/source/server checks.
+3. **Documentation Synchronization**: Keep [`PROJECT_STRUCTURE.md`](./PROJECT_STRUCTURE.md), [`TASK_DECOMPOSITION.md`](./TASK_DECOMPOSITION.md), [`AI_FAILURE_AUDIT.md`](./AI_FAILURE_AUDIT.md), and [`project-rules.md`](./project-rules.md) aligned with the current codebase.
 
 ---
 
-## 5. AI Collaboration Rules
+## 6. Git Safety Protocol
 
-AI agents operating in this repository must adhere to the following behavioral constraints:
-
-1. **Inspect Before Acting**: Read existing files, `package.json`, `tsconfig.app.json`, and Git commit history before proposing or applying any edits.
-2. **Never Assume Missing Files**: Verify file existence via directory listing before creating or importing modules (respecting both `.tsx` and `.jsx` modules present in `src/`).
-3. **Zero Fabrication Tolerance**: Never fabricate test results, render counts, Profiler measurements, terminal outputs, or commit hashes. Always distinguish conceptual architectural diagrams (e.g., 5 chained hooks) from actual React 19 batched render measurements.
-4. **Non-Destructive Evolution**: Never silently remove or overwrite previous exercise routes, components, or styles when implementing a new exercise.
-5. **Documentation Synchronization**: Keep `PROJECT_STRUCTURE.md`, `TASK_DECOMPOSITION.md`, `AI_FAILURE_AUDIT.md`, and `project-rules.md` synchronized with the actual source code.
-
----
-
-## 6. Evidence Governance
-
-All verification evidence must originate from genuine execution of the application:
-- **Runtime Logs**: `docs/exercise-1.3/execution_trace.log` must record the actual 5-hook execution sequence (`syncToParent`, `validateField`, `calcFormValidity`, `syncErrorsToChild`, `autoScrollToError`), observed render/effect counts, and Race Condition (Mode A vs. Mode B) behavior.
-- **Automated Browser & Build Verification**: Every status marked `PASS` or `[x]` in `AI_FAILURE_AUDIT.md` and `TASK_DECOMPOSITION.md` must correspond to an executed verification command (`npm run lint`, `npm run build`, or headless Chrome route/interaction test).
-
----
-
-## 7. Git Safety Protocol
-
-Before executing any Git operation, run the mandatory inspection sequence:
+Before any Git command, inspect repository state:
 
 ```bash
 git status --short
@@ -143,8 +124,6 @@ git log --oneline -10
 ### Forbidden Destructive Commands
 - **FORBIDDEN**: `git reset --hard`
 - **FORBIDDEN**: `git clean -fd`
-- **FORBIDDEN**: `git checkout -- .` / `git restore .` (when uncommitted user work is present)
-- **FORBIDDEN**: `git commit --amend` (on existing commits)
+- **FORBIDDEN**: `git checkout -- .` / `git restore .` (when uncommitted changes exist)
+- **FORBIDDEN**: `git commit --amend` (on historical commits)
 - **FORBIDDEN**: `git rebase` / `git push --force`
-
-Always stage specific file paths explicitly (`git add <file>`) rather than blind wildcard staging whenever untracked or unrelated modifications exist.

@@ -1,239 +1,225 @@
-# Project Structure & Architecture — Lab 04 (Exercises 1.1, 1.2, and 1.3)
+# Project Structure & Architecture — Lab 05 Part 1 (Exercises 0.1 & 0.2, Built on Lab 04 Baseline)
 
 ## 1. Project Overview
 
-This repository (`24520225_NguyenBaoChinh_Lab04_Exercise1.3`) contains the continuous, incremental implementation of **Lab 04: Multi-Route SPA Architecture & React Anti-Pattern Auditing** for Web Application Development (MSIS207 / UIT).
+This repository (`24520225_NguyenBaoChinh_Lab05_EX1`) implements **Lab 05 — Part 1 (Exercises 0.1 & 0.2)** for Web Application Development (MSIS207 / S3T Lab 5 at UIT), built cumulatively on top of the **Lab 04** codebase (`Exercise 1.1 → Exercise 1.2 → Exercise 1.3`) inside a single React 19 + TypeScript 6 + Vite 8 + React Router v7 SPA:
 
-Rather than creating three disconnected standalone applications, this project follows a strict inheritance chain (**Exercise 1.1 → Exercise 1.2 → Exercise 1.3**) inside a unified React 19 + TypeScript 6 + Vite 8 + React Router v7 single-page application (SPA):
+**Inheritance Chain:** `Lab 4 (Ex 1.1 → Ex 1.2 → Ex 1.3)` → `Lab 5 Part 1 (Ex 0.1 & Ex 0.2)`
 
-1. **Exercise 1.1 — Performance & Resiliency Architectural Upgrades**: Introduces asynchronous component code splitting via `React.lazy()` and resilient loading fallback boundaries via `<Suspense>` with an accessible WAI-ARIA `Skeleton` component (`aria-busy="true"`, `aria-live="polite"`).
-2. **Exercise 1.2 — React Router v7 Layout Architecture**: Evolves the application into a declarative multi-route SPA with shared nested layouts (`<Outlet />`, active `<NavLink>`), master-detail directory views (`/people/:id`), safe URL parameter extraction (`useParams()`), resilient entity lookup (`people.find()`), non-crashing 404 entity fallback (`NotFoundState`), semantic HTML definition lists (`<dl>`, `<dt>`, `<dd>`), and a responsive CSS Grid master-detail layout (`grid-template-columns: minmax(280px, 1fr) 2fr`).
-3. **Exercise 1.3 — Legacy Validation Anti-Patterns**: Integrates an interactive architectural diagnostic dashboard at `/validation` that deconstructs a 5-hook chained `useEffect` validation architecture across `InputField` and `SimpleForm`, measures actual vs. conceptual render/effect cascades, reproduces asynchronous validation race conditions (**MODE A: Legacy Async Validation** vs. **MODE B: Protected Validation**), and isolates the **Infinite Loop Risk** (`Maximum update depth exceeded`) as a safe non-executing code fixture.
+1. **Inherited Lab 04 Baseline (`Ex 1.1`, `Ex 1.2`, `Ex 1.3`)**:
+   - **Exercise 1.1**: Asynchronous `React.lazy()` code splitting for `PersonDetail` with an accessible WAI-ARIA `<Suspense fallback={<Skeleton aria-busy="true" aria-live="polite" />}>`.
+   - **Exercise 1.2**: Declarative React Router v7 layout (`<Outlet />`, active `<NavLink>`), master-detail directory (`/people` and `/people/:id`), safe `useParams()` + `people.find()`, non-crashing 404 fallback (`NotFoundState`), semantic `<dl>/<dt>/<dd>`, and responsive CSS Grid.
+   - **Exercise 1.3**: Legacy validation anti-pattern diagnostic dashboard at `/validation` (`Lab 4` nav link), demonstrating 5 chained `useEffect` hooks across `InputField` and `SimpleForm`, measured render/effect telemetry (`ExecutionTrace` + `docs/exercise-1.3/execution_trace.log`), Race Condition Mode A vs. Mode B, and an isolated Infinite Loop Risk fixture.
+2. **Exercise 0.1 — Pure `useReducer` & Split Context**:
+   - Replaces monolithic Context updates with a pure [`appReducer`](./src/context/appReducer.js) and split [`AppStateContext` / `AppDispatchContext`](./src/context/AppProvider.jsx).
+   - Moves DOM `document.documentElement.dataset.theme` synchronization into `useEffect`, fixes theme toggle inversion (`dark` ↔ `light`), and isolates [`ThemeToggle`](./src/components/ThemeToggle.jsx) via `memo` + `useAppDispatch()` so state updates never trigger unnecessary re-renders.
+3. **Exercise 0.2 — Zero-Effect Pagination & CSS `@container` Queries**:
+   - Applies the **Zero-`useEffect` Law** in [`EvidenceGrid`](./src/components/EvidenceGrid.jsx) and [`EvidencePage`](./src/pages/EvidencePage.jsx): derives `filteredClips`, `totalPages`, `startIdx`, and `visibleItems` inline during render, initializes `useState([])` safely, resets pagination to page 1 on tab switches via `key={activeTab}`, and binds stable `key={clip._id}` keys.
+   - Replaces rigid `800px` layout wrappers with `min-height: 100dvh`, fluid container sizing, CSS `@container evidence` queries + `cqi` units, and `44×44px` minimum interactive touch targets in [`src/index.css`](./src/index.css) and [`src/styles/lab5.css`](./src/styles/lab5.css).
 
-Cross-references:
-- For architectural flaw root-cause analysis and verification results, see [`AI_FAILURE_AUDIT.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/AI_FAILURE_AUDIT.md).
-- For the 4-Stage Contract-First milestone roadmap (`G0`–`G4`), see [`TASK_DECOMPOSITION.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/TASK_DECOMPOSITION.md).
-- For mandatory development and Git safety governance rules, see [`project-rules.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/project-rules.md).
+Companion Documents:
+- For architectural flaw root-cause analysis and verification results, see [`AI_FAILURE_AUDIT.md`](./AI_FAILURE_AUDIT.md).
+- For the 4-Stage Contract-First milestone roadmap (`G0`–`G8`), see [`TASK_DECOMPOSITION.md`](./TASK_DECOMPOSITION.md).
+- For mandatory engineering governance and Git safety rules, see [`project-rules.md`](./project-rules.md).
 
 ---
 
 ## 2. Technology Stack
 
-| Layer | Package / Tool | Version (from `package.json`) | Purpose |
+| Layer | Package / Tool | Version (`package.json`) | Purpose |
 | :--- | :--- | :--- | :--- |
-| **UI Runtime** | `react`, `react-dom` | `^19.3.1` | Component rendering, Concurrent Suspense, Hooks (`useState`, `useEffect`, `useCallback`, `useRef`) |
-| **Routing Engine** | `react-router` | `^7.18.6` | Declarative routing (`BrowserRouter`, `Routes`, `Route`, `NavLink`, `Outlet`, `Link`, `useParams`) |
-| **Language & Type Checker** | `typescript` | `~6.0.3` | Static type checking (`tsc -b`), explicit prop/state interfaces, mixed `.tsx`/`.jsx` interoperability (`allowJs: true`) |
-| **Build Tool & Dev Server** | `vite`, `@vitejs/plugin-react` | `^8.3.6`, `^6.1.2` | ES module bundling, Rollup code-splitting for `React.lazy`, HMR development server |
-| **Static Analysis / Linter** | `eslint`, `eslint-plugin-react-hooks`, `typescript-eslint` | `^10.14.0`, `^7.1.1`, `^8.72.1` | Flat-config linting (`eslint.config.js`), React Hooks rules enforcement (`react-hooks/refs`, `react-hooks/set-state-in-effect`) |
+| **UI Runtime** | `react`, `react-dom` | `^19.3.1` | Concurrent React 19 rendering, `<StrictMode>`, `useReducer`, `createContext`, `useContext`, `memo`, `useState`, `useEffect`, `Suspense` |
+| **Routing Engine** | `react-router` | `^7.18.6` | Declarative SPA routing (`BrowserRouter`, `Routes`, `Route`, `NavLink`, `Outlet`, `Link`, `useParams`) |
+| **Language & Type Checker** | `typescript` | `~6.0.3` | Static type checking (`tsc -b`) and `.tsx`/`.jsx` interoperability (`allowJs: true`) |
+| **Build Tool & Dev Server** | `vite`, `@vitejs/plugin-react` | `^8.3.6`, `^6.1.2` | ES module bundling, async chunk splitting for `React.lazy`, HMR dev server |
+| **Static Analysis / Linter** | `eslint`, `@eslint/js`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `typescript-eslint`, `globals` | `^10.14.0`, `^10.0.1`, `^7.1.1`, `^0.5.7`, `^8.72.1`, `^17.13.0` | Flat-config ESLint (`eslint.config.js`), React Hooks rules (`react-hooks/refs`, `react-hooks/set-state-in-effect`), Vite HMR refresh rules |
 
 ---
 
 ## 3. Directory Tree
 
-The directory tree below reflects the exact verified structure of this repository:
+The tree below reflects the exact verified structure of `24520225_NguyenBaoChinh_Lab05_EX1/`:
 
 ```text
-24520225_NguyenBaoChinh_Lab04_Exercise1.3/
-├── AI_FAILURE_AUDIT.md                  # Technical audit of AI failure modes & verification matrix (Ex 1.1–1.3)
-├── PROJECT_STRUCTURE.md                 # Complete architecture, directory tree, data flow, and file catalog
-├── README.md                            # Vite + React + TypeScript starter documentation
-├── TASK_DECOMPOSITION.md                # 4-Stage Contract-First milestone roadmap (G0–G4)
-├── project-rules.md                     # Mandatory development governance, verification gates & Git safety rules
+24520225_NguyenBaoChinh_Lab05_EX1/
+├── AI_FAILURE_AUDIT.md                  # AI failure modes & verification matrix (Lab 4 + Lab 5 Ex 0.1–0.2)
+├── PROJECT_STRUCTURE.md                 # Architecture, directory tree, data flow, and route map
+├── README.md                            # Starter documentation
+├── TASK_DECOMPOSITION.md                # 4-Stage Contract-First milestone roadmap (G0–G8)
+├── project-rules.md                     # Mandatory development governance, Lab 5 mandates & Git safety
 ├── docs/
 │   └── exercise-1.3/
-│       └── execution_trace.log          # Canonical 5-hook execution trace & observed telemetry analysis log
+│       └── execution_trace.log          # Canonical 5-hook execution trace log (inherited from Lab 4)
 ├── execution_trace.log                  # Root-level copy of the 5-hook execution trace log
 ├── eslint.config.js                     # ESLint v10 flat configuration with react-hooks & typescript-eslint
 ├── index.html                           # HTML5 entry document mounting #root and loading /src/main.tsx
 ├── package-lock.json                    # Deterministic npm dependency lockfile
 ├── package.json                         # Project manifest, scripts (dev, build, lint, preview), and dependencies
-├── tsconfig.json                        # Root TypeScript solution configuration referencing app and node configs
-├── tsconfig.app.json                    # Application TypeScript compiler config (ES2023, bundler, allowJs: true)
-├── tsconfig.node.json                   # Node/Vite config TypeScript compiler settings
+├── tsconfig.json                        # Root TypeScript solution config referencing app & node configs
+├── tsconfig.app.json                    # App TypeScript config (ES2023, bundler, allowJs: true)
+├── tsconfig.node.json                   # Node/Vite config TypeScript settings
 ├── vite.config.ts                       # Vite bundler configuration with @vitejs/plugin-react
 ├── public/
 │   ├── favicon.svg                      # Application favicon
 │   └── icons.svg                        # Shared SVG icon sprite
 └── src/
-    ├── main.tsx                         # Primary TypeScript application entry point (StrictMode + createRoot)
-    ├── main.jsx                         # Interoperable JSX entry point synced from Exercise 1.2
-    ├── index.css                        # Global CSS variables, typography, and root container baseline
-    ├── App.tsx                          # Primary root router tree integrating Exercises 1.1, 1.2, and 1.3
-    ├── App.jsx                          # Interoperable JSX root router tree synced from Exercise 1.2
-    ├── App.css                          # Unified stylesheet: Layout, NavLink, Master-Detail Grid & Ex 1.3 Dashboard
-    ├── PersonDetail.tsx                 # TypeScript PersonDetail wrapper, PersonDetailContent, and NotFoundState
-    ├── PersonDetail.jsx                 # Lazy-loaded PersonDetail module using useParams(), people.find(), and <dl>
-    ├── PersonDetail.css                 # Styles for PersonDetail <dl>/<dt>/<dd> and 404 NotFoundState alert card
+    ├── main.tsx                         # App entry point: StrictMode + AppProvider + index.css + lab5.css
+    ├── main.jsx                         # Interoperable JSX entry file inherited from Lab 4
+    ├── index.css                        # Theme CSS custom properties (:root[data-theme='light'|'dark']) & 100dvh baseline
+    ├── App.tsx                          # Root router integrating Home, People, Lab 4 (/validation), Lab 5: Evidence (/evidence)
+    ├── App.jsx                          # Interoperable JSX router file inherited from Lab 4
+    ├── App.css                          # Inherited Lab 4 layout, navigation, master-detail & Ex 1.3 dashboard styles
+    ├── PersonDetail.tsx                 # TypeScript PersonDetail wrapper & NotFoundState (inherited from Lab 4)
+    ├── PersonDetail.jsx                 # Lazy-loaded PersonDetail component (useParams, people.find, <dl>)
+    ├── PersonDetail.css                 # Styles for PersonDetail <dl>/<dt>/<dd> & 404 NotFoundState card
     ├── Skeleton.tsx                     # Accessible WAI-ARIA loading skeleton component (TypeScript)
     ├── Skeleton.jsx                     # Accessible WAI-ARIA loading skeleton component (JSX)
-    ├── Skeleton.css                     # Shimmer keyframe animation and skeleton card layout styles
+    ├── Skeleton.css                     # Shimmer animation & skeleton layout styles
     ├── execution_trace.log              # Source-level copy of the 5-hook execution trace log
     ├── assets/
     │   ├── hero.png                     # Template hero illustration asset
     │   ├── react.svg                    # React logo asset
     │   └── vite.svg                     # Vite logo asset
+    ├── context/
+    │   ├── appReducer.js                # Pure appReducer(state, action) handling TOGGLE_THEME & SET_ACTIVE_TAB
+    │   └── AppProvider.jsx              # Split AppStateContext/AppDispatchContext, hooks & dataset.theme sync
     ├── components/
-    │   ├── ArchitecturalFlaws.tsx       # Left panel component: 3 Critical Architectural Flaws (TypeScript)
-    │   ├── ArchitecturalFlaws.jsx       # Left panel component: 3 Critical Architectural Flaws (JSX)
-    │   ├── ExecutionTrace.tsx           # Right panel terminal component: execution_trace.log & live event stream (TSX)
-    │   ├── ExecutionTrace.jsx           # Right panel terminal component: execution_trace.log & live event stream (JSX)
-    │   ├── InputField.tsx               # Child input component implementing useEffect #1 and useEffect #5 (TSX)
-    │   ├── InputField.jsx               # Child input component implementing useEffect #1 and useEffect #5 (JSX)
-    │   ├── SimpleForm.tsx               # Parent form component implementing useEffect #2, #3, #4 + Flaw Demos (TSX)
-    │   └── SimpleForm.jsx               # Parent form component implementing useEffect #2, #3, #4 + Flaw Demos (JSX)
+    │   ├── ThemeToggle.jsx              # Memoized dispatch-only theme toggle button (Ex 0.1)
+    │   ├── EvidenceCard.jsx             # Presentational evidence clip card (Ex 0.2)
+    │   ├── EvidenceGrid.jsx             # Zero-useEffect derived pagination & @container grid (Ex 0.2)
+    │   ├── ArchitecturalFlaws.tsx       # Left panel: 3 Critical Architectural Flaws (Lab 4 Ex 1.3)
+    │   ├── ArchitecturalFlaws.jsx       # JSX counterpart (Lab 4 Ex 1.3)
+    │   ├── ExecutionTrace.tsx           # Right panel: execution_trace.log terminal & counters (Lab 4 Ex 1.3)
+    │   ├── ExecutionTrace.jsx           # JSX counterpart (Lab 4 Ex 1.3)
+    │   ├── InputField.tsx               # Child input with useEffect #1 & #5 (Lab 4 Ex 1.3)
+    │   ├── InputField.jsx               # JSX counterpart (Lab 4 Ex 1.3)
+    │   ├── SimpleForm.tsx               # Parent form with useEffect #2, #3, #4 & Race Condition demos (Lab 4 Ex 1.3)
+    │   └── SimpleForm.jsx               # JSX counterpart (Lab 4 Ex 1.3)
     ├── data/
-    │   ├── people.ts                    # Typed Person interface and 4-record directory dataset (TypeScript)
-    │   └── people.js                    # Interoperable 4-record directory dataset (JavaScript)
+    │   ├── clips.js                     # MOCK_CLIPS dataset (27 clips across reels, feed, profile) (Ex 0.2)
+    │   ├── people.ts                    # Typed Person interface & 4-record directory dataset (Lab 4)
+    │   └── people.js                    # Interoperable JS directory dataset (Lab 4)
     ├── layouts/
-    │   ├── MainLayout.tsx               # Shared layout header, NavLink navigation bar, <Outlet />, and footer (TSX)
-    │   └── MainLayout.jsx               # Shared layout header, NavLink navigation bar, <Outlet />, and footer (JSX)
-    └── pages/
-        ├── HomePage.tsx                 # Landing route (/) introducing declarative routing & shared layouts (TSX)
-        ├── HomePage.jsx                 # Landing route (/) introducing declarative routing & shared layouts (JSX)
-        ├── PeoplePage.tsx               # Master-detail route (/people) with sidebar NavLinks and child <Outlet /> (TSX)
-        ├── PeoplePage.jsx               # Master-detail route (/people) with sidebar NavLinks and child <Outlet /> (JSX)
-        ├── ValidationPage.tsx           # Exercise 1.3 route (/validation) hosting flaws, trace, and form demos (TSX)
-        ├── ValidationPage.jsx           # Exercise 1.3 route (/validation) hosting flaws, trace, and form demos (JSX)
-        ├── NotFoundPage.tsx             # Global wildcard 404 route (*) with link back to Home (TSX)
-        └── NotFoundPage.jsx             # Global wildcard 404 route (*) with link back to Home (JSX)
+    │   ├── MainLayout.tsx               # Shared layout module inherited from Lab 4
+    │   └── MainLayout.jsx               # Interoperable JSX layout module inherited from Lab 4
+    ├── pages/
+    │   ├── EvidencePage.jsx             # Lab 5 Evidence route (/evidence) combining Split Context & EvidenceGrid
+    │   ├── HomePage.tsx                 # Landing route (/) (Lab 4)
+    │   ├── HomePage.jsx                 # JSX counterpart (Lab 4)
+    │   ├── PeoplePage.tsx               # Master-detail route (/people) (Lab 4)
+    │   ├── PeoplePage.jsx               # JSX counterpart (Lab 4)
+    │   ├── ValidationPage.tsx           # Lab 4 Ex 1.3 diagnostic route (/validation)
+    │   ├── ValidationPage.jsx           # JSX counterpart (Lab 4)
+    │   ├── NotFoundPage.tsx             # Global wildcard 404 route (*) (Lab 4)
+    │   └── NotFoundPage.jsx             # JSX counterpart (Lab 4)
+    └── styles/
+        └── lab5.css                     # Lab 5 fluid 100dvh layout, @container evidence queries, cqi units & 44x44px touch targets
 ```
 
 ---
 
-## 4. Exercise 1.1 Architecture — Code Splitting & Accessible Suspense
+## 4. Inherited Lab 04 Architecture Summary (Ex 1.1 – 1.3)
 
-Exercise 1.1 establishes non-blocking component loading and accessible loading feedback:
+All Lab 04 routes, components, variables, and behaviors remain intact inside [`src/App.tsx`](./src/App.tsx):
 
-1. **Dynamic Chunk Splitting (`React.lazy`)**:
-   - In [`src/App.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/App.tsx#L12-L15), `PersonDetail` is dynamically imported via:
-     ```tsx
-     const PersonDetail = React.lazy(() =>
-       import('./PersonDetail.jsx')
-     );
-     ```
-   - During `npm run build`, Vite splits `PersonDetail` and its styles into dedicated asynchronous chunks (`dist/assets/PersonDetail-osYEGf6f.js` and `dist/assets/PersonDetail-mlLM2bRR.css`).
-2. **Resilient `<Suspense>` Boundary**:
-   - The lazy `PersonDetail` element is wrapped in `<Suspense fallback={<Skeleton aria-busy="true" aria-live="polite" />}>`.
-3. **Accessible WAI-ARIA `Skeleton` Component ([`src/Skeleton.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/Skeleton.tsx))**:
-   - Renders a `<section className="skeleton-card">` with explicit assistive technology attributes: `aria-busy={ariaBusy}` (default `'true'`), `aria-live={ariaLive}` (default `'polite'`), and `aria-label="Loading person details"`.
-   - Uses a CSS `.shimmer` keyframe animation (`background-size: 200% 100%`) in [`src/Skeleton.css`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/Skeleton.css) to mirror the avatar and key-value rows of a person profile without layout shift.
+- **Exercise 1.1 (`React.lazy` & `<Suspense>`)**: [`PersonDetail`](./src/PersonDetail.jsx) is dynamically imported via `React.lazy(() => import('./PersonDetail.jsx'))` and wrapped in `<Suspense fallback={<Skeleton aria-busy="true" aria-live="polite" />}>`, emitting separate production chunks (`PersonDetail-*.js` and `PersonDetail-*.css`).
+- **Exercise 1.2 (Nested Routing & Master-Detail)**: [`PeoplePage`](./src/pages/PeoplePage.tsx) renders a 2-column `.people-layout` grid (`minmax(280px, 1fr) 2fr`) pairing the `people` directory list with a nested `<Outlet />`. Navigating to `/people/:id` looks up `people.find((p) => p.id === id)` and renders a semantic `<dl className="person-details">` or `<NotFoundState id={id} />` (`role="alert"`) on unknown IDs.
+- **Exercise 1.3 (Legacy Validation Anti-Patterns)**: [`ValidationPage`](./src/pages/ValidationPage.tsx) (navigated via the `Lab 4` tab at `/validation`) preserves the 5 chained `useEffect` hooks across [`InputField`](./src/components/InputField.tsx) and [`SimpleForm`](./src/components/SimpleForm.tsx), live [`ExecutionTrace`](./src/components/ExecutionTrace.tsx) telemetry, Async Race Condition simulator (Mode A vs. Mode B), and isolated Infinite Loop Risk code fixture.
 
 ---
 
-## 5. Exercise 1.2 Architecture — React Router v7 & Master-Detail Layout
+## 5. Lab 05 Part 1 Architecture & Data Flow
 
-Exercise 1.2 wraps the application in a declarative multi-route hierarchy using React Router v7:
+### 5.1. Exercise 0.1 — Pure `useReducer` & Split Context
 
-1. **Shared Layout & Active Navigation ([`src/App.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/App.tsx#L19-L57) & [`src/layouts/MainLayout.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/layouts/MainLayout.tsx))**:
-   - Top-level `<Route path="/" element={<Layout />}>` renders the persistent header, `<nav className="main-navigation">` with `<NavLink>` items (`Home`, `People`, `Exercise 1.3: Validation`), `<main className="content-section"><Outlet /></main>`, and `<footer className="app-footer">`.
-   - Each `<NavLink>` computes `className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}` (with `end` on the root `/` link so it does not stay active on child routes).
-2. **Master-Detail Directory ([`src/pages/PeoplePage.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/pages/PeoplePage.tsx))**:
-   - Renders `<div className="people-layout">` styled with `display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 24px;` (collapsing to `1fr` at `@media (max-width: 768px)`).
-   - Left master panel (`<aside className="people-master">`) maps over `people` from [`src/data/people.ts`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/data/people.ts) (`id: '1'` John Doe, `id: '2'` Nguyen Bao Chinh, `id: '3'` Tran Trong Khiem, `id: '4'` Emily Tran).
-   - Right detail panel (`<section className="people-detail-panel">`) renders a nested `<Outlet />` displaying either the index prompt (`<p>Select a person to view details.</p>`) or the lazy-loaded `<PersonDetail people={people} />` at `/people/:id`.
-3. **Safe URL Parameter Extraction, 404 Fallback & Semantic `<dl>` ([`src/PersonDetail.jsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/PersonDetail.jsx) & [`src/PersonDetail.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/PersonDetail.tsx))**:
-   - Extracts `const { id } = useParams();` and performs `const person = people.find((p) => p.id === id);`.
-   - If `!person` (e.g., `/people/999`), renders `<NotFoundState id={id} />` with `role="alert"`, a `404 - Person Not Found` message displaying the invalid ID, and a recovery `<Link to="/people">` button.
-   - When found, renders a semantic HTML definition list (`<dl className="person-details">`) with `<dt>` terms (`Name:`, `Role:`, `Department:`, `Status:`) and `<dd>` descriptions.
+Exercise 0.1 isolates global state reads from action dispatches so live updates to `theme` or `activeTab` never cause dispatch-only consumers to re-render:
+
+1. **Pure Reducer ([`src/context/appReducer.js`](./src/context/appReducer.js))**:
+   - Handles `'TOGGLE_THEME'` (`theme: state.theme === 'dark' ? 'light' : 'dark'`) and `'SET_ACTIVE_TAB'` (`activeTab: action.payload`) without mutating `state` and without touching `document` or `localStorage`.
+   - Remains deterministic under React 19 `<StrictMode>` double-invocation.
+2. **Split Context Providers ([`src/context/AppProvider.jsx`](./src/context/AppProvider.jsx))**:
+   - Exports `AppStateContext` and `AppDispatchContext` separately, initialized with `{ theme: 'dark', activeTab: 'reels' }`.
+   - Synchronizes `document.documentElement.dataset.theme = state.theme` inside `useEffect(..., [state.theme])`.
+   - Exposes `useAppState()` and `useAppDispatch()` with explicit provider boundary guards (`throw new Error(...)` when `null`).
+3. **Dispatch-Only Memoized Consumer ([`src/components/ThemeToggle.jsx`](./src/components/ThemeToggle.jsx))**:
+   - Wrapped in `memo(function ThemeToggle() { ... })` and subscribes exclusively to `useAppDispatch()`.
+   - Because `useReducer`'s `dispatch` identity is stable across renders, switching tabs or toggling theme only re-renders `Layout`, `EvidencePage`, and `EvidenceGrid` — `[Render] ThemeToggle (Dispatch-only)` does not fire again after initial mount.
+
+```mermaid
+flowchart TD
+    Root["main.tsx (&lt;StrictMode&gt; + &lt;AppProvider&gt;)"] --> Reducer["appReducer(state, action)\n[Pure: TOGGLE_THEME | SET_ACTIVE_TAB]"]
+    Reducer -->|"state = { theme, activeTab }"| StateCtx["AppStateContext.Provider\n(value={state})"]
+    Reducer -->|"stable dispatch ref"| DispatchCtx["AppDispatchContext.Provider\n(value={dispatch})"]
+    Reducer -.->|"useEffect([state.theme])"| DOM["document.documentElement.dataset.theme"]
+
+    StateCtx -->|"useAppState()"| Layout["Layout (src/App.tsx)\nheader pill & footer theme"]
+    StateCtx -->|"useAppState()"| EvPage["EvidencePage.jsx\nactiveTab filter & header"]
+
+    DispatchCtx -->|"useAppDispatch() + memo"| Toggle["ThemeToggle.jsx\n(No re-render on state change)"]
+    DispatchCtx -->|"useAppDispatch()"| EvPage
+```
+
+### 5.2. Exercise 0.2 — Zero-Effect Pagination & CSS `@container` Queries
+
+Exercise 0.2 eliminates secondary `useEffect` state synchronization for pagination and replaces rigid viewport-bound wrappers with container-driven fluid CSS:
+
+1. **Dataset ([`src/data/clips.js`](./src/data/clips.js))**:
+   - Provides 27 `MOCK_CLIPS` records across three tabs: `reels` (`clip-01`–`clip-13`, 13 items → 3 pages of `6 + 6 + 1`), `feed` (`clip-14`–`clip-20`, 7 items → 2 pages of `6 + 1`), and `profile` (`clip-21`–`clip-27`, 7 items → 2 pages of `6 + 1`).
+2. **Zero-`useEffect` Pagination ([`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx) & [`src/components/EvidenceGrid.jsx`](./src/components/EvidenceGrid.jsx))**:
+   - `EvidencePage` initializes `const [clips, setClips] = useState([]);` (preventing undefined array crashes before async load completes) and derives `filteredClips = clips.filter(clip => clip.tab === activeTab)` during render.
+   - Tab change page reset uses React reconciliation via `<EvidenceTabView key={activeTab} clips={filteredClips} />` instead of a `useEffect` calling `setPage(1)`.
+   - `EvidenceGrid` calculates `totalPages = Math.ceil(clips.length / pageSize) || 1`, `startIdx = (page - 1) * pageSize`, and `visibleItems = clips.slice(startIdx, startIdx + pageSize)` directly in the render pass, mapping each item to `<EvidenceCard key={clip._id} clip={clip} />`.
+3. **Fluid `100dvh` Layout, `@container` Units & `44×44px` Touch Targets ([`src/index.css`](./src/index.css) & [`src/styles/lab5.css`](./src/styles/lab5.css))**:
+   - `.app-container` and `#root` remove fixed `800px` constraints and use `width: 100%; max-width: 100%; min-height: 100dvh;` with fluid `padding: clamp(1rem, 2.5vw, 2.5rem)`.
+   - `.evidence-container` declares `container-type: inline-size; container-name: evidence;`, scaling gaps, card padding, and card titles with `cqi` units (`clamp(..., ...cqi, ...)`).
+   - `.grid-layout` adapts purely to its container width: `1fr` (`< 480px`) → `repeat(2, minmax(0, 1fr))` (`@container evidence (min-width: 480px)`) → `repeat(3, minmax(0, 1fr))` (`@container evidence (min-width: 840px)`).
+   - `.nav-link`, `.lab5-toggle-btn`, `.lab5-tab-btn`, and `.lab5-page-btn` enforce `min-width: 44px; min-height: 44px;` for accessible mobile and desktop hit targets.
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant EP as EvidencePage (activeTab, clips=[])
+    participant ETV as EvidenceTabView (key={activeTab}, page=1)
+    participant EG as EvidenceGrid (Zero useEffect)
+    participant EC as EvidenceCard (key={clip._id})
+
+    User->>EP: Clicks "FEED" tab
+    EP->>EP: dispatch({ type: 'SET_ACTIVE_TAB', payload: 'feed' })
+    EP->>EP: Derive filteredClips = clips.filter(c => c.tab === 'feed')
+    EP->>ETV: Remount via key="feed" (resets page state to 1 cleanly)
+    ETV->>EG: Pass clips={filteredClips}, page={1}, pageSize={6}
+    EG->>EG: Derive totalPages, startIdx, visibleItems inline in render
+    EG->>EC: Render 6 cards with stable key={clip._id}
+```
 
 ---
 
-## 6. Exercise 1.3 Architecture — Legacy Validation Anti-Patterns
+## 6. Complete Route Map
 
-Exercise 1.3 is mounted at `/validation` ([`src/pages/ValidationPage.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/pages/ValidationPage.tsx)) and reproduces the dark navy (`#0b0f19`) developer dashboard specification:
+All routes are configured in [`src/App.tsx`](./src/App.tsx) inside `<BrowserRouter>` and `<Layout />`:
 
-1. **Two-Column Architectural Overview Grid (`.ex13-hero-grid`)**:
-   - **Left Panel ([`src/components/ArchitecturalFlaws.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/components/ArchitecturalFlaws.tsx))**: Displays the red-bordered `CRITICAL ARCHITECTURAL FLAWS` card detailing **Cascading Re-renders**, **Race Conditions**, and **Infinite Loop Risk** (`Maximum update depth exceeded`).
-   - **Right Panel ([`src/components/ExecutionTrace.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/components/ExecutionTrace.tsx))**: Displays the macOS-styled terminal window titled `execution_trace.log` with traffic-light dots, the 5-effect cascade tree (`trace-render-cycle --target Ex1.6`), the red `CASCADE DETECTED: 5 re-renders / 1 keypress` banner, measured render/effect counters (`inputFieldRenders`, `simpleFormRenders`, `effectPassCount`), a React 19 batching explanation note, and a live event stream (`liveTrace`).
-2. **Interactive Functional Demonstrations ([`src/components/SimpleForm.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/components/SimpleForm.tsx) & [`src/components/InputField.tsx`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/components/InputField.tsx))**:
-   - **Demo 1 — 5-Hook Chained Validation Form**: Executes `useEffect #1: syncToParent()`, `useEffect #2: validateField()`, `useEffect #3: calcFormValidity()`, `useEffect #4: syncErrorsToChild()`, and `useEffect #5: autoScrollToError()`.
-   - **Demo 2 — Asynchronous Validation Race Condition Simulator**: Compares **MODE A: Legacy Async Validation** (no sequence ordering; slow `650ms` invalid response for `"a"` overwrites fast `140ms` valid response for `"abc"` with `STALE_OVERWROTE`) against **MODE B: Protected Validation** (tracks monotonically increasing `latestRaceSeqRef.current` and discards stale responses as `IGNORED_STALE`).
-   - **Demo 3 — Infinite Loop Risk Fixture**: Displays the isolated non-executing `setFormState({ ...formState })` code pattern and safety banner (`"Demonstration only – intentionally unsafe code is not executed."`).
+| Route Path | NavLink Label | Component Rendered | Key Features / Notes |
+| :--- | :--- | :--- | :--- |
+| `/` (`index`) | `Home` (`end`) | [`HomePage`](./src/pages/HomePage.tsx) | Lab 4 landing route; `end` prevents active highlight on child routes |
+| `/people` | `People` | [`PeoplePage`](./src/pages/PeoplePage.tsx) | Lab 4 master-detail directory (`Select a person to view details.` on index) |
+| `/people/:id` | *(Directory links)* | `React.lazy` [`PersonDetail`](./src/PersonDetail.jsx) | Wrapped in `<Suspense fallback={<Skeleton aria-busy="true" aria-live="polite" />}>`; renders `<dl>` or 404 `NotFoundState` |
+| `/validation` | `Lab 4` | [`ValidationPage`](./src/pages/ValidationPage.tsx) | Lab 4 Exercise 1.3 diagnostic dashboard (5-hook cascade, Race Mode A/B, Infinite Loop fixture) |
+| `/evidence` | `Lab 5: Evidence` | [`EvidencePage`](./src/pages/EvidencePage.jsx) | Lab 5 Ex 0.1 & 0.2 workspace: Split Context tab controls, Zero-Effect pagination (`EvidenceGrid`), `@container` grid |
+| `*` | *(Fallback)* | [`NotFoundPage`](./src/pages/NotFoundPage.tsx) | Global wildcard 404 route with link back to `/` |
 
 ---
 
 ## 7. Component Responsibilities
 
-| Component / Module | File Path | Primary Responsibilities | State & Hooks Used |
+| Component / Module | File Path | Primary Responsibilities | State / Hooks / CSS Scope |
 | :--- | :--- | :--- | :--- |
-| `App` / `Layout` | `src/App.tsx`, `src/layouts/MainLayout.tsx` | Configures `<BrowserRouter>`, `<Routes>`, shared header, active `<NavLink>` bar, and top-level `<Outlet />`. | `React.lazy`, `<Suspense>` |
-| `Skeleton` | `src/Skeleton.tsx` | Accessible loading placeholder during lazy chunk resolution. | Props: `aria-busy`, `aria-live` |
-| `HomePage` | `src/pages/HomePage.tsx` | Renders the `/` welcome view. | Stateless |
-| `PeoplePage` | `src/pages/PeoplePage.tsx` | Renders the 2-column master-detail `/people` directory and nested `<Outlet />`. | Stateless (reads `people`) |
-| `PersonDetail` / `NotFoundState` | `src/PersonDetail.jsx`, `src/PersonDetail.tsx` | Extracts `:id` via `useParams()`, finds person via `people.find()`, renders `<dl>` or 404 `<NotFoundState />`. | `useParams()` |
-| `NotFoundPage` | `src/pages/NotFoundPage.tsx` | Global wildcard (`*`) 404 route fallback. | Stateless |
-| `ValidationPage` | `src/pages/ValidationPage.tsx` | Hosts Exercise 1.3 header, `ArchitecturalFlaws`, `ExecutionTrace`, and `SimpleForm`. | `useState` (`liveTrace`, `metrics`), `useCallback` |
-| `ArchitecturalFlaws` | `src/components/ArchitecturalFlaws.tsx` | Renders the `CRITICAL ARCHITECTURAL FLAWS` specification card. | Stateless |
-| `ExecutionTrace` | `src/components/ExecutionTrace.tsx` | Renders the `execution_trace.log` terminal window, measured counters, batching note, and live event stream. | Props from `ValidationPage` |
-| `InputField` | `src/components/InputField.tsx` | Maintains duplicate child state `localValue`, runs `useEffect #1: syncToParent()` and `useEffect #5: autoScrollToError()`. | `useState` (`localValue`), `useRef` (`inputRef`), `useEffect` (#1, #5) |
-| `SimpleForm` | `src/components/SimpleForm.tsx` | Maintains parent state (`formData`, `validationErrors`, `isFormValid`, `childErrors`), runs `useEffect #2, #3, #4`, and hosts Race Condition (Mode A/B) & Infinite Loop demos. | `useState`, `useRef`, `useCallback`, `useEffect` (#2, #3, #4) |
-
----
-
-## 8. Data Flow & Routing Architecture
-
-### 8.1. Declarative Route Hierarchy
-
-```mermaid
-flowchart TD
-    BR["BrowserRouter (src/App.tsx)"] --> RL["Route path='/' element={&lt;Layout /&gt;}"]
-    RL --> RHome["Route index → &lt;HomePage /&gt; (/)"]
-    RL --> RPeople["Route path='people' → &lt;PeoplePage /&gt; (/people)"]
-    RPeople --> RPeopleIdx["Route index → 'Select a person to view details.'"]
-    RPeople --> RPersonId["Route path=':id' → &lt;Suspense fallback={&lt;Skeleton /&gt;}&gt;&lt;PersonDetail /&gt;&lt;/Suspense&gt;"]
-    RL --> RVal["Route path='validation' → &lt;ValidationPage /&gt; (/validation)"]
-    RL --> R404["Route path='*' → &lt;NotFoundPage /&gt;"]
-```
-
-### 8.2. Exercise 1.3 Parent-Child State Synchronization Flow
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant IF as InputField (localValue)
-    participant SF as SimpleForm (formData, validationErrors, isFormValid, childErrors)
-    participant ET as ExecutionTrace (liveTrace, counters)
-
-    User->>IF: onChange('a') -> setLocalValue('a')
-    IF->>ET: Record "[1] User Event: onChange('a')" & "InputField render (local state)"
-    IF->>IF: useEffect #1: syncToParent() (localValue !== value)
-    IF->>SF: onValueChange('a') -> setFormData({ name: 'a' })
-    SF->>ET: Record "SimpleForm render (parent state)"
-    SF->>SF: useEffect #2: validateField() -> setValidationErrors({ name: 'Name must contain at least 3 characters' })
-    SF->>SF: useEffect #3: calcFormValidity() -> setIsFormValid(false)
-    SF->>SF: useEffect #4: syncErrorsToChild() -> setChildErrors(validationErrors)
-    SF->>IF: Pass updated prop error={childErrors.name}
-    IF->>ET: Record "InputField re-render (errors)"
-    IF->>IF: useEffect #5: autoScrollToError() -> inputRef.current.scrollIntoView()
-```
-
----
-
-## 9. Validation Architecture (Exercise 1.3)
-
-1. **Synchronous Field Validation Rules (`validateField(data: FormData)` in `SimpleForm.tsx`)**:
-   - Empty or whitespace-only (`!data.name.trim()`): `errors.name = 'Name is required'`.
-   - Length `< 3` (`data.name.trim().length < 3`): `errors.name = 'Name must contain at least 3 characters'`.
-   - Length `>= 3`: `{}` (valid; `isFormValid` becomes `true`, enabling the Submit button).
-2. **Equality Guards Against Unbounded Loops**:
-   - `useEffect #2` checks `JSON.stringify(nextErrors) !== JSON.stringify(validationErrors)` before calling `setValidationErrors(nextErrors)`.
-   - `useEffect #3` checks `nextValidity !== isFormValid` before calling `setIsFormValid(nextValidity)`.
-   - `useEffect #4` checks `JSON.stringify(validationErrors) !== JSON.stringify(childErrors)` before calling `setChildErrors(validationErrors)`.
-3. **Asynchronous Race Condition Architecture (`dispatchAsyncValidation` in `SimpleForm.tsx`)**:
-   - Every async request increments `const seq = ++latestRaceSeqRef.current`.
-   - Short invalid inputs (`< 3` chars) use `650ms`–`700ms` latency; valid inputs (`>= 3` chars) use `140ms`–`150ms` latency.
-   - Upon timer completion, `const isStale = seq < latestRaceSeqRef.current` determines whether a newer request was already dispatched.
-   - **MODE A (`LEGACY`)**: Ignores `isStale` and unconditionally overwrites `raceDisplayedResult`, flagging `STALE_OVERWROTE` when `isStale === true`.
-   - **MODE B (`PROTECTED`)**: Checks `if (isStale)` and marks the entry `IGNORED_STALE` without mutating `raceDisplayedResult`.
-
----
-
-## 10. Evidence, Telemetry Logs, and Configuration Files
-
-- **Execution Trace Log Files**:
-  - [`docs/exercise-1.3/execution_trace.log`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/docs/exercise-1.3/execution_trace.log): Canonical documentation artifact containing the 5-hook ASCII execution tree, observed telemetry logs for initial mount / `'a'` / `'abc'`, and architectural flaw analysis.
-  - [`execution_trace.log`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/execution_trace.log) & [`src/execution_trace.log`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/src/execution_trace.log): Synchronized copies at the project root and `src/` directory.
-- **Configuration Files**:
-  - [`tsconfig.app.json`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/tsconfig.app.json): Configured with `"allowJs": true`, `"verbatimModuleSyntax": true`, `"strict": false`, `"noUnusedLocals": true`, `"noUnusedParameters": true` so both `.tsx` and `.jsx` modules compile cleanly under `tsc -b`.
-  - [`eslint.config.js`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/eslint.config.js): Enforces `reactHooks.configs.flat.recommended` across `**/*.{ts,tsx}`. Intentional legacy anti-pattern `setState` calls inside `SimpleForm.tsx` `useEffect #2, #3, #4` are explicitly annotated with `// eslint-disable-next-line react-hooks/set-state-in-effect`.
+| `appReducer` | [`src/context/appReducer.js`](./src/context/appReducer.js) | Pure reducer transitioning `theme` (`dark` ↔ `light`) and `activeTab`. | Pure JS function |
+| `AppProvider`, `useAppState`, `useAppDispatch` | [`src/context/AppProvider.jsx`](./src/context/AppProvider.jsx) | Provides split state/dispatch contexts and syncs `dataset.theme` on `<html>`. | `useReducer`, `createContext`, `useContext`, `useEffect` |
+| `ThemeToggle` | [`src/components/ThemeToggle.jsx`](./src/components/ThemeToggle.jsx) | Dispatches `TOGGLE_THEME` without subscribing to `AppStateContext`. | `memo`, `useAppDispatch` |
+| `EvidencePage` | [`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx) | Loads `MOCK_CLIPS`, filters by `activeTab` inline, switches tabs, resets page via `key={activeTab}`. | `useState([])`, `useEffect` (initial load), `useAppState`, `useAppDispatch` |
+| `EvidenceGrid` | [`src/components/EvidenceGrid.jsx`](./src/components/EvidenceGrid.jsx) | Pure render-pass pagination (`totalPages`, `startIdx`, `visibleItems`) and pagination controls. | Stateless derived rendering (`@container evidence`) |
+| `EvidenceCard` | [`src/components/EvidenceCard.jsx`](./src/components/EvidenceCard.jsx) | Displays `_id`, `duration`, `title`, `summary`, `author`, and `tab` badge. | Stateless (`cqi` typography/padding) |
+| `App` / `Layout` | [`src/App.tsx`](./src/App.tsx) | Configures `<BrowserRouter>`, header pill (`theme`, `activeTab`), `ThemeToggle`, nav bar, `<Outlet />`, and footer. | `React.lazy`, `<Suspense>`, `useAppState` |
+| `PersonDetail` / `Skeleton` | [`src/PersonDetail.jsx`](./src/PersonDetail.jsx), [`src/Skeleton.tsx`](./src/Skeleton.tsx) | Lazy-loaded profile detail / 404 fallback and WAI-ARIA loading skeleton (Lab 4). | `useParams()` |
+| `PeoplePage` / `HomePage` / `NotFoundPage` | [`src/pages/PeoplePage.tsx`](./src/pages/PeoplePage.tsx), [`src/pages/HomePage.tsx`](./src/pages/HomePage.tsx), [`src/pages/NotFoundPage.tsx`](./src/pages/NotFoundPage.tsx) | Master-detail directory, home view, and global 404 page (Lab 4). | Stateless / `<Outlet />` |
+| `ValidationPage` / `SimpleForm` / `InputField` / `ExecutionTrace` / `ArchitecturalFlaws` | [`src/pages/ValidationPage.tsx`](./src/pages/ValidationPage.tsx), [`src/components/SimpleForm.tsx`](./src/components/SimpleForm.tsx) | Legacy 5-hook `useEffect` cascade & Race Condition Mode A/B diagnostics (Lab 4). | `useState`, `useRef`, `useCallback`, `useEffect` |

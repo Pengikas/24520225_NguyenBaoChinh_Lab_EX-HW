@@ -1,124 +1,108 @@
-# Task Decomposition & Contract-First Roadmap — Lab 04 (Exercises 1.1, 1.2, and 1.3)
+# Task Decomposition & Contract-First Roadmap — Lab 05 Part 1 (Built on Lab 04 Baseline)
 
 ## 1. Mandatory Development Workflow: Strict 4-Stage Contract-First Loop
 
-Every milestone and feature across **Exercise 1.1**, **Exercise 1.2**, and **Exercise 1.3** is governed by the **Strict 4-Stage Contract-First Loop** defined in [`project-rules.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/project-rules.md):
+Every milestone from **Lab 04 (`Ex 1.1 → 1.2 → 1.3`)** through **Lab 05 Part 1 (`Ex 0.1 & Ex 0.2`)** follows the **Strict 4-Stage Contract-First Loop** defined in [`project-rules.md`](./project-rules.md):
 
 ```mermaid
 flowchart LR
-    S1["[1] CONTRACT\nDefine interfaces, props,\nroutes & edge cases"] --> S2["[2] FAIL TEST\nVerify failing state or\nlint/build/runtime check"]
-    S2 --> S3["[3] IMPLEMENT\nWrite minimal code with\nexact required identifiers"]
-    S3 --> S4["[4] REFACTOR\nClean styles & types while\nkeeping all gates green"]
+    S1["[1] CONTRACT\nDefine reducers, contexts,\nroutes, props & CSS rules"] --> S2["[2] FAIL TEST\nVerify failing state, lint,\nre-render or layout defect"]
+    S2 --> S3["[3] IMPLEMENT\nWrite pure, minimal code\npreserving Lab 4 baseline"]
+    S3 --> S4["[4] REFACTOR\nApply fluid CSS, @container\n& keep build/lint green"]
 ```
 
 ### Stage Definitions
-- **`[1] CONTRACT`**: Define component TypeScript interfaces (`SkeletonProps`, `Person`, `PersonDetailProps`, `InputFieldProps`, `FormData`, `FormErrors`, `TraceLogEntry`, `RaceRequestEntry`), route patterns (`/`, `/people`, `/people/:id`, `/validation`, `*`), and edge cases (empty string, `< 3` characters, nonexistent person ID `/people/999`, out-of-order async responses, infinite effect loop risk).
-- **`[2] FAIL TEST`**: Verify that the feature or test case fails prior to implementation (e.g., missing chunk split, missing 404 fallback on `/people/999`, `react-hooks/refs` or `react-hooks/set-state-in-effect` lint gate failure, or stale async response overwriting valid state in Mode A).
-- **`[3] IMPLEMENT`**: Write the minimal functional React component implementation preserving all previous exercise routes and exact function identifiers (`syncToParent`, `validateField`, `calcFormValidity`, `syncErrorsToChild`, `autoScrollToError`).
-- **`[4] REFACTOR`**: Consolidate responsive CSS Grid rules (`src/App.css`, `src/PersonDetail.css`, `src/Skeleton.css`), ensure zero horizontal overflow at `375px`, and verify `npm run lint` and `npm run build` pass with zero errors.
+- **`[1] CONTRACT`**: Define reducer actions (`TOGGLE_THEME`, `SET_ACTIVE_TAB`), split context APIs (`AppStateContext`, `AppDispatchContext`, `useAppState`, `useAppDispatch`), component contracts (`ThemeToggle`, `EvidenceGrid`, `EvidenceCard`, `EvidencePage`), routes (`/`, `/people`, `/people/:id`, `/validation`, `/evidence`, `*`), and responsive CSS constraints (`100dvh`, `@container evidence`, `cqi` units, `44×44px` targets).
+- **`[2] FAIL TEST`**: Confirm the failure or anti-pattern before fixing (monolithic context re-renders dispatch-only children; side-effects inside reducer double-fire under `<StrictMode>`; `class=` JSX warning; secondary `useEffect` slice flashes stale items; `useState()` undefined crashes `.length`/`.slice()`; rigid `800px` wrapper breaks responsive grid).
+- **`[3] IMPLEMENT`**: Write minimal, clean React code while preserving 100% of inherited Lab 4 routes, components, and identifiers.
+- **`[4] REFACTOR`**: Modularize Lab 5 styles into [`src/styles/lab5.css`](./src/styles/lab5.css) and [`src/index.css`](./src/index.css), verify `npm run build` (`tsc -b && vite build`) and `npm run lint` (`eslint .`), and commit each milestone atomically.
 
-Cross-references:
-- For architectural and file-level details, see [`PROJECT_STRUCTURE.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/PROJECT_STRUCTURE.md).
-- For root-cause analysis of AI failure modes discovered during these stages, see [`AI_FAILURE_AUDIT.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/AI_FAILURE_AUDIT.md).
-- For commit hygiene and verification gate rules, see [`project-rules.md`](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab04/Exercise/24520225_NguyenBaoChinh_Lab04_Exercise1.3/project-rules.md).
+Companion Documents:
+- For architecture, directory tree, and route map, see [`PROJECT_STRUCTURE.md`](./PROJECT_STRUCTURE.md).
+- For AI failure mode root-cause analysis and verification results, see [`AI_FAILURE_AUDIT.md`](./AI_FAILURE_AUDIT.md).
+- For governance, Lab 5 mandates, and Git safety protocols, see [`project-rules.md`](./project-rules.md).
 
 ---
 
-## 2. Milestone Breakdown (`G0` — `G4`)
+## 2. Inherited Lab 04 Baseline Summary (`G0` — `G4`)
 
-### G0 — Repository Audit and Baseline
+All foundational Lab 04 milestones were completed prior to Lab 5 migration and preserved intact in this repository:
 
-| Task ID | Description | Prerequisites | Deliverables | Acceptance Criteria | Status |
+| Milestone | Scope | Key Deliverables Preserved in Workspace | Status |
+| :---: | :--- | :--- | :---: |
+| **G0** | Toolchain & Repository Baseline | `package.json` (`react ^19.3.1`, `react-router ^7.18.6`, `vite ^8.3.6`, `typescript ~6.0.3`, `eslint ^10.14.0`), `tsconfig.app.json` (`allowJs: true`), `eslint.config.js` | `[x]` |
+| **G1** | Exercise 1.1: Code Splitting & Accessible `<Suspense>` | [`src/PersonDetail.jsx`](./src/PersonDetail.jsx) (`React.lazy`), [`src/Skeleton.tsx`](./src/Skeleton.tsx) (`aria-busy="true"`, `aria-live="polite"`), [`src/Skeleton.css`](./src/Skeleton.css) | `[x]` |
+| **G2** | Exercise 1.2: React Router v7 Layout & Master-Detail | [`src/pages/HomePage.tsx`](./src/pages/HomePage.tsx), [`src/pages/PeoplePage.tsx`](./src/pages/PeoplePage.tsx), [`src/pages/NotFoundPage.tsx`](./src/pages/NotFoundPage.tsx), [`src/data/people.ts`](./src/data/people.ts), `NotFoundState`, semantic `<dl>/<dt>/<dd>` | `[x]` |
+| **G3** | Exercise 1.3: 5-Hook Validation & Race Condition Diagnostics | [`src/pages/ValidationPage.tsx`](./src/pages/ValidationPage.tsx), [`src/components/SimpleForm.tsx`](./src/components/SimpleForm.tsx), [`src/components/InputField.tsx`](./src/components/InputField.tsx), [`src/components/ExecutionTrace.tsx`](./src/components/ExecutionTrace.tsx), [`src/components/ArchitecturalFlaws.tsx`](./src/components/ArchitecturalFlaws.tsx), [`docs/exercise-1.3/execution_trace.log`](./docs/exercise-1.3/execution_trace.log) | `[x]` |
+| **G4** | Lab 4 Verification & Governance Documentation | Initial Lab 4 `npm run lint`, `npm run build`, headless Chrome checks, and baseline documentation files | `[x]` |
+
+---
+
+## 3. Lab 05 — Part 1 Milestone Breakdown (`G5` — `G8`)
+
+### G5 — Lab 5 Baseline Migration (`chore:`)
+
+- **`[1] CONTRACT`**: Mirror 100% of `Lab04_Exercise1.3` source files into `24520225_NguyenBaoChinh_Lab05_EX1` (excluding `.git`, `node_modules`, `dist`, `.DS_Store`), install dependencies, create `src/context/` and `src/styles/`, and initialize a clean local Git repository.
+- **`[2] FAIL TEST`**: Confirm directory is initially empty and uninitialized before migration.
+- **`[3] IMPLEMENT`**: Copy codebase via `rsync`, run `npm install`, create `src/context`, `src/styles`, and initialize Git.
+- **`[4] REFACTOR`**: Verify `.gitignore` excludes `node_modules`, `dist`, and `.DS_Store` before creating the baseline commit.
+
+| Task ID | Description | Prerequisites | Deliverables | Verification & Git Commit | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| **G0.1** | Inspect repository structure, `package.json`, TypeScript configs, and Git branch/commit history. | None | Verified baseline inventory of React `^19.3.1`, Vite `^8.3.6`, TypeScript `~6.0.3`, React Router `^7.18.6`. | `git status --short`, `git branch --show-current`, and `git log --oneline` inspected without destructive commands. | `[x]` |
-| **G0.2** | Verify build and static analysis toolchain (`npm run lint` and `npm run build`). | G0.1 | Working Vite bundler (`vite.config.ts`) and ESLint flat config (`eslint.config.js`). | `tsc -b && vite build` and `eslint .` execute cleanly in the workspace. | `[x]` |
+| **G5.1** | Copy Lab 4 Exercise 1.3 codebase into Lab 5 workspace, run `npm install`, scaffold `src/context/` & `src/styles/`, and record baseline commit. | G0–G4 | Full Lab 4 baseline tree, `node_modules/`, initialized `.git` | `git init && git add . && git commit` → **`61c5db6`** (`chore: migrate Lab 4 Exercise 1.3 codebase as Lab 5 baseline`) | `[x]` |
 
 ---
 
-### G1 — Exercise 1.1: Code Splitting (`React.lazy`) & Accessible `<Suspense>` Fallback
+### G6 — Exercise 0.1: Pure `useReducer` & Split Context (`feat(ex0.1):`)
 
 - **`[1] CONTRACT`**:
-  - `Skeleton` accepts `aria-busy?: boolean | 'true' | 'false'` (default `'true'`) and `aria-live?: 'off' | 'polite' | 'assertive'` (default `'polite'`), rendering `<section className="skeleton-card" aria-label="Loading person details">`.
-  - `PersonDetail` is loaded asynchronously via `React.lazy(() => import('./PersonDetail.jsx'))` inside `<Suspense fallback={<Skeleton aria-busy="true" aria-live="polite" />}>`.
+  - `appReducer(state, action)` in [`src/context/appReducer.js`](./src/context/appReducer.js): pure switch over `'TOGGLE_THEME'` (`dark` ↔ `light`) and `'SET_ACTIVE_TAB'` (`action.payload`), zero mutation, zero DOM/`localStorage` calls.
+  - [`src/context/AppProvider.jsx`](./src/context/AppProvider.jsx): split `AppStateContext` and `AppDispatchContext`, initial state `{ theme: 'dark', activeTab: 'reels' }`, `useEffect` syncing `document.documentElement.dataset.theme = state.theme`, and guarded hooks `useAppState()` / `useAppDispatch()`.
+  - [`src/components/ThemeToggle.jsx`](./src/components/ThemeToggle.jsx): wrapped in `memo`, reads only `useAppDispatch()`, logs `[Render] ThemeToggle (Dispatch-only)`, uses `className=` (never `class=`).
+  - [`src/main.tsx`](./src/main.tsx) & [`src/App.tsx`](./src/App.tsx): wrap `<App />` in `<AppProvider>`, preserve all Lab 4 routes (`Home`, `People`, `Lab 4` `/validation`, `*`), and display `theme` / `activeTab` status pill + `<ThemeToggle />`.
 - **`[2] FAIL TEST`**:
-  - Confirm static import bundles `PersonDetail` into the main entry chunk without a separate lazy asset or accessible loading state.
+  - Monolithic context `{ state, dispatch }` forces dispatch-only buttons to re-render on every tab or theme change; reducer side-effects double-execute under `<StrictMode>`; raw `class=` triggers React DOM warnings.
 - **`[3] IMPLEMENT`**:
-  - Implement `src/Skeleton.tsx`, `src/Skeleton.jsx`, `src/Skeleton.css`, `src/PersonDetail.tsx`, `src/PersonDetail.jsx`, `src/PersonDetail.css`, and lazy boundary in `src/App.tsx`.
+  - Author `appReducer.js`, `AppProvider.jsx`, `ThemeToggle.jsx`, and integrate `AppProvider` + `useAppState` + `<ThemeToggle />` into `main.tsx` and `App.tsx`.
 - **`[4] REFACTOR`**:
-  - Polish `.shimmer` keyframe animation and `@media (max-width: 600px)` responsive card rules.
+  - Verify `tsc -b && vite build` succeeds cleanly with zero `class=` attributes in `src/` JSX/TSX.
 
-| Task ID | Description | Prerequisites | Deliverables | Acceptance Criteria | Status |
+| Task ID | Description | Prerequisites | Deliverables | Verification & Git Commit | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| **G1.1** | Create `PersonDetail` component and profile card styling. | G0.2 | `src/PersonDetail.tsx`, `src/PersonDetail.jsx`, `src/PersonDetail.css` | Component renders person attributes cleanly (`commit 83ac242`). | `[x]` |
-| **G1.2** | Implement accessible WAI-ARIA `Skeleton` fallback component with shimmer animation. | G1.1 | `src/Skeleton.tsx`, `src/Skeleton.jsx`, `src/Skeleton.css` | `<section className="skeleton-card" aria-busy="true" aria-live="polite" aria-label="Loading person details">` present (`commit 65897f9`). | `[x]` |
-| **G1.3** | Implement `React.lazy()` dynamic import and `<Suspense>` wrapper around `PersonDetail`. | G1.1, G1.2 | `src/App.tsx`, `src/App.jsx` | Production build emits separate `dist/assets/PersonDetail-*.js` and `dist/assets/PersonDetail-*.css` chunks (`commit eab67b7`). | `[x]` |
-| **G1.4** | Verify lazy loading chunk isolation and WAI-ARIA accessibility attributes. | G1.3 | `README.md`, build output verification | `npm run build` confirms code-split chunk and zero console errors (`commits 1dea1fa, 415c355`). | `[x]` |
+| **G6.1** | Implement pure `appReducer`, split `AppStateContext` / `AppDispatchContext`, and `useEffect` `dataset.theme` synchronization. | G5.1 | [`src/context/appReducer.js`](./src/context/appReducer.js), [`src/context/AppProvider.jsx`](./src/context/AppProvider.jsx) | Pure transitions verified under `<StrictMode>`; part of **`da0e1e8`** | `[x]` |
+| **G6.2** | Create `memo(ThemeToggle)` dispatch-only control and integrate `<AppProvider>`, state pill, and `<ThemeToggle />` while preserving all Lab 4 routes. | G6.1 | [`src/components/ThemeToggle.jsx`](./src/components/ThemeToggle.jsx), [`src/main.tsx`](./src/main.tsx), [`src/App.tsx`](./src/App.tsx) | `npm run build` (`tsc -b && vite build`, 39 modules) passed → **`da0e1e8`** (`feat(ex0.1): implement pure appReducer, split AppStateContext/AppDispatchContext, and dataset.theme sync`) | `[x]` |
 
 ---
 
-### G2 — Exercise 1.2: React Router v7 Layout Architecture & Master-Detail Views
+### G7 — Exercise 0.2: Zero-Effect Pagination & CSS `@container` Queries (`feat(ex0.2):` & `style(ex0.2):`)
 
 - **`[1] CONTRACT`**:
-  - Route tree under `<BrowserRouter>` and `<Routes>`:
-    - `/` (Shared `Layout` / `MainLayout` with active `<NavLink>` bar and `<Outlet />`)
-    - `/` (`index` → `<HomePage />`)
-    - `/people` (`<PeoplePage />` with 2-column CSS Grid `grid-template-columns: minmax(280px, 1fr) 2fr` and nested `<Outlet />`)
-    - `/people/:id` (Lazy `<PersonDetail people={people} />` extracting `id` via `useParams()`, looking up record via `people.find(p => p.id === id)`, rendering semantic `<dl className="person-details">` or `<NotFoundState id={id} />`)
-    - `*` (`<NotFoundPage />`)
+  - [`src/data/clips.js`](./src/data/clips.js): 27 `MOCK_CLIPS` (`13` `reels`, `7` `feed`, `7` `profile`), each with unique `_id`.
+  - [`src/components/EvidenceGrid.jsx`](./src/components/EvidenceGrid.jsx): accepts `{ clips, page, pageSize = 6, onPageChange }`; derives `totalPages = Math.ceil(clips.length / pageSize) || 1`, `startIdx = (page - 1) * pageSize`, and `visibleItems = clips.slice(startIdx, startIdx + pageSize)` directly in render (**Zero `useEffect`**); maps `<EvidenceCard key={clip._id} clip={clip} />`.
+  - [`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx): initializes `useState([])`, loads `MOCK_CLIPS` with cancellation cleanup, derives `filteredClips` inline during render, switches `activeTab` via `dispatch({ type: 'SET_ACTIVE_TAB', payload: tab })`, and resets pagination via `<EvidenceTabView key={activeTab} clips={filteredClips} />`.
+  - [`src/index.css`](./src/index.css) & [`src/styles/lab5.css`](./src/styles/lab5.css): theme variables for `:root[data-theme='light']` / `:root[data-theme='dark']`, `min-height: 100dvh`, fluid `.app-container` (no rigid `800px` wrapper), `.evidence-container` (`container-type: inline-size; container-name: evidence`), `@container evidence` breakpoints (`480px` → 2 columns, `840px` → 3 columns) with `cqi` units, and `min-width: 44px; min-height: 44px` on `.nav-link`, `.lab5-toggle-btn`, `.lab5-tab-btn`, `.lab5-page-btn`.
 - **`[2] FAIL TEST`**:
-  - Navigating to `/people/999` without a null check or `NotFoundState` crashes or renders blank content; missing `end` prop on root `<NavLink to="/">` causes `Home` to stay active on `/people`.
+  - Secondary `useEffect` pagination introduces extra render cycles and stale page slices; `useState()` without `[]` crashes on initial `.length`/`.slice()`; rigid `800px` containers and `< 44px` buttons fail responsive and touch-target requirements.
 - **`[3] IMPLEMENT`**:
-  - Install `react-router` (`^7.18.6`), create `MainLayout`, `HomePage`, `PeoplePage`, `NotFoundPage`, `src/data/people.ts` (`people.js`), and update `PersonDetail` with `useParams()`, `people.find()`, `<NotFoundState />`, and `<dl>/<dt>/<dd>`.
+  - Create `clips.js`, `EvidenceCard.jsx`, `EvidenceGrid.jsx`, `EvidencePage.jsx`, and mount `/evidence` (`Lab 5: Evidence`) in `App.tsx`.
 - **`[4] REFACTOR`**:
-  - Refine dark slate theme cards, active `.nav-link.active` and `.person-link.active` gradient badges, and `@media (max-width: 768px)` single-column responsive breakpoint.
+  - Update `index.css`, add `src/styles/lab5.css`, import `lab5.css` in `main.tsx`, keep Lab 4 `src/App.css` intact, and pass `npm run build` + `npm run lint`.
 
-| Task ID | Description | Prerequisites | Deliverables | Acceptance Criteria | Status |
+| Task ID | Description | Prerequisites | Deliverables | Verification & Git Commit | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| **G2.1** | Install `react-router` v7 and configure declarative `<BrowserRouter>` and `<Routes>`. | G1.4 | `package.json`, `src/App.tsx`, `src/pages/HomePage.tsx`, `src/pages/NotFoundPage.tsx` | Declarative routes `/`, `/people`, and `*` resolve without page reload (`commits 7697644, 1c0e024`). | `[x]` |
-| **G2.2** | Implement nested layout architecture with `<Outlet />` and `<NavLink>` active states. | G2.1 | `src/layouts/MainLayout.tsx`, `src/layouts/MainLayout.jsx`, `src/App.css` | Shared header/footer persist across routes; active tab receives `.nav-link.active` (`commits 117b7ce, da2d5e2`). | `[x]` |
-| **G2.3** | Implement master-detail `/people` and `/people/:id` views with `useParams()`, `people.find()`, and semantic `<dl>/<dt>/<dd>`. | G2.2 | `src/data/people.ts`, `src/data/people.js`, `src/pages/PeoplePage.tsx`, `src/PersonDetail.tsx`, `src/PersonDetail.jsx` | Clicking a person in `.people-master` renders their `<dl className="person-details">` in `.people-detail-panel`; CSS Grid uses `minmax(280px, 1fr) 2fr` (`commit 894b83f`). | `[x]` |
-| **G2.4** | Implement robust 404 entity fallback (`NotFoundState`) for invalid `/people/:id` parameters and JSX/TSX interoperability. | G2.3 | `src/PersonDetail.tsx`, `src/PersonDetail.jsx`, `src/PersonDetail.css`, `tsconfig.app.json` | Navigating to `/people/999` renders `404 - Person Not Found (ID: "999")` with `role="alert"` and a recovery link to `/people` (`commits 59c5d28, 89dfa8d..4296604`). | `[x]` |
+| **G7.1** | Add `MOCK_CLIPS`, `EvidenceCard`, Zero-`useEffect` `EvidenceGrid`, `EvidencePage` (`useState([])`, `key={activeTab}`), and `/evidence` route. | G6.2 | [`src/data/clips.js`](./src/data/clips.js), [`src/components/EvidenceCard.jsx`](./src/components/EvidenceCard.jsx), [`src/components/EvidenceGrid.jsx`](./src/components/EvidenceGrid.jsx), [`src/pages/EvidencePage.jsx`](./src/pages/EvidencePage.jsx), [`src/App.tsx`](./src/App.tsx) | `npm run build` (43 modules) passed → **`f4b3b62`** (`feat(ex0.2): add zero-useEffect pagination in EvidenceGrid with useState([]) and clip._id keys`) | `[x]` |
+| **G7.2** | Implement `:root[data-theme]` tokens, `100dvh` fluid root containers, CSS `@container evidence` (`480px`/`840px`) + `cqi` units, and `44×44px` touch targets. | G7.1 | [`src/index.css`](./src/index.css), [`src/styles/lab5.css`](./src/styles/lab5.css), [`src/main.tsx`](./src/main.tsx) | `npm run build` (44 modules) & `npm run lint` (`eslint .`) passed → **`9130ba3`** (`style(ex0.2): replace rigid containers with 100dvh, CSS @container units, and 44x44px touch targets`) | `[x]` |
 
 ---
 
-### G3 — Exercise 1.3: Legacy Validation Anti-Patterns & 5-Hook Chained Architecture
+### G8 — Final Verification & Documentation Governance (`docs(lab5):`)
 
-- **`[1] CONTRACT`**:
-  - Components: `InputField.tsx`, `SimpleForm.tsx`, `ArchitecturalFlaws.tsx`, `ExecutionTrace.tsx`, integrated at route `/validation` (`ValidationPage.tsx`).
-  - Five explicit `useEffect` hooks:
-    1. `useEffect #1: syncToParent()` in `InputField.tsx`
-    2. `useEffect #2: validateField()` in `SimpleForm.tsx`
-    3. `useEffect #3: calcFormValidity()` in `SimpleForm.tsx`
-    4. `useEffect #4: syncErrorsToChild()` in `SimpleForm.tsx`
-    5. `useEffect #5: autoScrollToError()` in `InputField.tsx`
-  - Three functional flaw demonstrations:
-    - **Flaw A**: Cascading Re-renders interactive form with separate observed `InputField` and `SimpleForm` render counters and live event trace.
-    - **Flaw B**: Asynchronous Race Condition demo with **MODE A: Legacy Async Validation** (`STALE_OVERWROTE`) and **MODE B: Protected Validation** (`IGNORED_STALE` via `latestRaceSeqRef.current`).
-    - **Flaw C**: Isolated non-executing Infinite Loop Risk code demonstration (`setFormState({ ...formState })`) with safety banner `"Demonstration only – intentionally unsafe code is not executed."`.
-  - Actual log file: `docs/exercise-1.3/execution_trace.log` (and root/`src/` copies).
-- **`[2] FAIL TEST`**:
-  - Accessing/mutating `renderCountRef.current += 1` during render fails ESLint `react-hooks/refs`; unannotated `setState` inside `useEffect` fails `react-hooks/set-state-in-effect`; `.gitignore` `*.log` rule blocks `git add execution_trace.log` without `-f`.
-- **`[3] IMPLEMENT`**:
-  - Implement `InputField.tsx`, `SimpleForm.tsx`, `ArchitecturalFlaws.tsx`, `ExecutionTrace.tsx`, `ValidationPage.tsx`, and `docs/exercise-1.3/execution_trace.log`.
-- **`[4] REFACTOR`**:
-  - Style the two-column dark developer dashboard (`#0b0f19`) in `src/App.css`, verify responsive single-column stacking at `375px` without horizontal overflow, and pass `npm run lint` + `npm run build`.
+- **`[1] CONTRACT`**: Update navigation label polish in `src/App.tsx` (`<h1>Lab 5</h1>`, `Lab 4` nav label for `/validation`), verify all Lab 4 routes remain functional, synchronize the 4 governance/architecture markdown files using relative links only, and record the final `docs(lab5)` commit.
+- **`[2] FAIL TEST`**: Legacy Lab 4 documentation files still reference `24520225_NguyenBaoChinh_Lab04_Exercise1.3` `file://` URLs and omit Exercise 0.1 & Exercise 0.2.
+- **`[3] IMPLEMENT`**: Rewrite `PROJECT_STRUCTURE.md`, `TASK_DECOMPOSITION.md`, `AI_FAILURE_AUDIT.md`, and `project-rules.md` to match the verified Lab 5 codebase and commit history.
+- **`[4] REFACTOR`**: Run `grep` check for stale `Lab04_Exercise1.3` / `file://` links, re-verify `npm run build` and `npm run lint`, and commit the 4 docs cleanly.
 
 | Task ID | Description | Prerequisites | Deliverables | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| **G3.1** | Implement `InputField` with local state duplication, `useEffect #1: syncToParent()`, and `useEffect #5: autoScrollToError()`. | G2.4 | `src/components/InputField.tsx`, `src/components/InputField.jsx` | Logs `useEffect #1: syncToParent()` and `useEffect #5: autoScrollToError()`; scrolls input into view on error (`commit c1b39cf`). | `[x]` |
-| **G3.2** | Implement `SimpleForm` with `useEffect #2: validateField()`, `useEffect #3: calcFormValidity()`, and `useEffect #4: syncErrorsToChild()`. | G3.1 | `src/components/SimpleForm.tsx`, `src/components/SimpleForm.jsx` | Validates empty (`"Name is required"`), `< 3` chars (`"Name must contain at least 3 characters"`), and `>= 3` chars (Valid); passes `eslint .` (`commit ea488aa`). | `[x]` |
-| **G3.3** | Create `ArchitecturalFlaws` and `ExecutionTrace` terminal component (`execution_trace.log` UI) with measured render/effect counters. | G3.2 | `src/components/ArchitecturalFlaws.tsx`, `src/components/ExecutionTrace.tsx` | Displays 3 flaws, macOS terminal dots, `execution_trace.log` header, 5-hook cascade tree, `CASCADE DETECTED`, and live event stream (`commits 0086519, 86e6d0f`). | `[x]` |
-| **G3.4** | Implement interactive Race Condition demonstration (**MODE A: Legacy** vs. **MODE B: Protected**) and isolated **Infinite Loop Risk** code fixture. | G3.2, G3.3 | `src/components/SimpleForm.tsx` | Mode A reproduces `STALE_OVERWROTE` when `"a"` (650ms) resolves after `"abc"` (140ms); Mode B discards stale responses as `IGNORED_STALE`; Infinite Loop section displays safety warning (`commits ca45c54, c95e427`). | `[x]` |
-| **G3.5** | Create actual `docs/exercise-1.3/execution_trace.log` file and integrate `/validation` route into React Router v7 layout. | G3.3, G3.4 | `docs/exercise-1.3/execution_trace.log`, `execution_trace.log`, `src/pages/ValidationPage.tsx`, `src/App.tsx`, `src/layouts/MainLayout.tsx`, `src/App.css` | `/validation` route accessible from top navigation bar; `execution_trace.log` committed to Git (`commits f217aa5, 24b5dee, 0ef7ca2, f1b8af6, b8b82ad`). | `[x]` |
-
----
-
-### G4 — Final Integration, Automated Verification, and Governance Documentation
-
-| Task ID | Description | Prerequisites | Deliverables | Acceptance Criteria | Status |
-| :--- | :--- | :--- | :--- | :--- | :---: |
-| **G4.1** | Execute automated end-to-end verification across Exercise 1.1, 1.2, and 1.3 (TC01–TC07, Race Mode A/B, 375px responsive check, `npm run lint`, `npm run build`). | G3.5 | Zero lint errors, zero TypeScript errors, verified runtime test logs | All routes (`/`, `/people/2`, `/people/999`, `/validation`) and TC01–TC07 verified in headless Chrome; `375px` horizontal overflow is `false`. | `[x]` |
-| **G4.2** | Author `PROJECT_STRUCTURE.md` documenting the real directory tree, architecture, data flow, routing, and validation engines. | G4.1 | `PROJECT_STRUCTURE.md` | Matches actual workspace files and component contracts 100%. | `[x]` |
-| **G4.3** | Author `TASK_DECOMPOSITION.md` with the 4-Stage Contract-First Loop and `G0`–`G4` milestone matrix. | G4.2 | `TASK_DECOMPOSITION.md` | Every task includes Prerequisites, Deliverables, Acceptance Criteria, and verified Status. | `[x]` |
-| **G4.4** | Author `AI_FAILURE_AUDIT.md` auditing Exercises 1.1–1.3, AI failure categories, and verification matrix. | G4.3 | `AI_FAILURE_AUDIT.md` | Documents all real AI failure modes encountered and verified test results. | `[x]` |
-| **G4.5** | Author `project-rules.md` establishing mandatory development governance, verification gates, and Git safety protocols. | G4.4 | `project-rules.md` | Enforces 4-stage loop, atomic commits, verification gates, and non-destructive Git rules. | `[x]` |
+| **G8.1** | Refine Lab 5 header/nav labels (`Lab 5`, `Lab 4`) and verify build/lint gates + Lab 4 route preservation. | G7.2 | [`src/App.tsx`](./src/App.tsx) | `npm run build` & `npm run lint` pass with exit code `0`; `/`, `/people`, `/people/:id`, `/validation`, `/evidence` intact. | `[x]` |
+| **G8.2** | Synchronize `PROJECT_STRUCTURE.md`, `TASK_DECOMPOSITION.md`, `AI_FAILURE_AUDIT.md`, and `project-rules.md` with relative links and verified `git log` hashes. | G8.1 | [`PROJECT_STRUCTURE.md`](./PROJECT_STRUCTURE.md), [`TASK_DECOMPOSITION.md`](./TASK_DECOMPOSITION.md), [`AI_FAILURE_AUDIT.md`](./AI_FAILURE_AUDIT.md), [`project-rules.md`](./project-rules.md) | Zero stale Lab 4 links or `file://` URLs; `npm run build` green; atomic `docs(lab5)` commit recorded. | `[x]` |
