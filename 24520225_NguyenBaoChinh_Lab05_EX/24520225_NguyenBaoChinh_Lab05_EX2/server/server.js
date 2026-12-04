@@ -4,24 +4,26 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import { Profile } from './models/Profile.js';
 import { Swipe } from './models/Swipe.js';
+import messagesRouter from './routes/messages.js';
+import { startMessageChangeStream } from './changeStream.js';
 
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
 
-// 1. Environment Variable Security Guard
 if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI missing');
 
-// 2. Modern Connection Syntax (Zero Deprecated Flags in Mongoose 8)
 await mongoose.connect(process.env.MONGODB_URI);
 
-// 3. Async/Await GET Endpoint (Optimized read via .lean())
+// Khởi động MongoDB Change Stream sau khi kết nối DB
+startMessageChangeStream();
+
+// Giữ nguyên các endpoint cũ từ Lab 4 HW4
 app.get('/api/profiles', async (req, res) => {
   const profiles = await Profile.find().lean();
   res.json(profiles);
 });
 
-// 4. Async/Await POST Endpoint with Try/Catch Block
 app.post('/api/swipe', async (req, res) => {
   try {
     const record = await Swipe.create(req.body);
@@ -33,6 +35,18 @@ app.post('/api/swipe', async (req, res) => {
 
 app.get('/api/server-time', (req, res) => {
   res.json({ now: Date.now() });
+});
+
+// Lab 5 Exercise 2.2 Real-Time Messaging API
+app.use(messagesRouter);
+
+// Express 5 Centralized Error Handler
+app.use((err, req, res, next) => {
+  if (err.name === 'ValidationError' || err.name === 'CastError') {
+    return res.status(400).json({ error: err.message });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Internal server error' });
 });
 
 const PORT = process.env.PORT || 4000;
