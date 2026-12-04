@@ -103,3 +103,25 @@ git log --graph --oneline --decorate
 ```
 
 Never execute destructive Git commands (`git reset --hard`, `git clean -fd`, `git checkout -- .`) or stage `.env` credential files.
+
+
+---
+
+## 5. Sprint 2 Governance Rules: Handcam POV 60fps Reels & Atomic Petition Counter
+
+### 5.1. Non-Deletion & Symbol Immutability Rule
+- **NEVER delete or rename** any existing files, routes, variables, props, or components from Lab 4, Exercise 0.1, 0.2, Sprint 1, Exercise 1.1, or Exercise 1.2 (`AppProvider`, `ThemeToggle`, `EvidenceGrid`, `ReelCard`, `ReelsFeed`, `Reel`, `/api/v2/reels/:id/endorse`, `videoRef`, `containerRef`, `endorsements`).
+- Preserve all Lab 4 backend endpoints (`/api/profiles`, `/api/swipe`, `/api/server-time`) and frontend routes (`/`, `/dossier/himass`, `/dossier/tanvuu`) alongside `/reels`.
+
+### 5.2. Mandatory Sprint 2 Technical & Verification Criteria
+1. **Viewport & Zero-Dep UI Gate**:
+   - `.reels-viewport` and `.reel-card` enforce `100dvh` with `scroll-snap-type: y mandatory` and `object-fit: cover`.
+   - Marquee uses pure CSS `@keyframes`; controls use semantic `<button type="button">` with `aria-label` and `min-width: 48px; min-height: 48px` (`≥ 44×44px`).
+2. **Verification Metric #1 — Auto-Pause on Rapid Scrolling**:
+   - `ReelCard.jsx` uses `IntersectionObserver({ threshold: 0.75 })` with `videoRef.current?.play().catch(() => {})` / `videoRef.current?.pause()` and `observer.disconnect()`.
+   - Each card renders a live `● PLAYING` / `❚❚ PAUSED` status badge and logs `[Reels] PLAY <reel._id>` / `[Reels] PAUSE <reel._id>` to Console so background pause behavior is immediately auditable during rapid scroll.
+3. **Verification Metric #2 — Atomic Petition Counter on Simultaneous Clicks**:
+   - `PATCH /api/v2/reels/:id/endorse` executes `Reel.findByIdAndUpdate(req.params.id, { $inc: { endorsements: 1 } }, { new: true, runValidators: true })`.
+   - `ReelCard.jsx` does not block rapid consecutive clicks on the Endorse button, `ReelsFeed.jsx` updates counts monotonically via `Math.max(item.endorsements, updatedReel.endorsements)`, and the **Stress Test ×10** button (`aria-label="Stress test 10 simultaneous endorsements"`) fires 10 parallel `PATCH` calls via `Promise.all` and displays `Before: X → After: X + 10 (Atomic OK)`.
+4. **Build, Lint & Seed Gate**:
+   - `cd client && npm run build` (`0` errors), `cd client && npm run lint` (`0 warnings and 0 errors`), and `cd server && npm run seed` (`Seeded reels successfully!`) must all pass before committing.

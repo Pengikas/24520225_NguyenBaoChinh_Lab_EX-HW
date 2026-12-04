@@ -1,4 +1,41 @@
 /* Viewport Layout: 100dvh + scroll-snap-type: y mandatory */
+.reels-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #020617;
+}
+.reels-context-banner {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: min(92%, 760px);
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  backdrop-filter: blur(10px);
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  pointer-events: none;
+}
+.reels-context-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #38bdf8;
+}
+.reels-context-copy {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: #f1f5f9;
+}
 .reels-viewport {
   height: 100dvh;
   width: 100%;
@@ -55,6 +92,12 @@
   gap: 0.5rem;
   pointer-events: auto;
 }
+.reel-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
 .reel-player-badge {
   align-self: flex-start;
   padding: 0.25rem 0.65rem;
@@ -64,6 +107,23 @@
   color: #7dd3fc;
   font-size: 0.8rem;
   font-weight: 700;
+}
+.reel-playback-badge {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.reel-playback-badge.is-playing {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid #34d399;
+  color: #6ee7b7;
+}
+.reel-playback-badge.is-paused {
+  background: rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  color: #cbd5e1;
 }
 .reel-title {
   margin: 0;
@@ -75,6 +135,24 @@
   font-size: 0.9rem;
   line-height: 1.45;
   color: #cbd5e1;
+}
+.reel-stress-result {
+  margin: 0;
+  align-self: flex-start;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.reel-stress-result.is-ok {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid #34d399;
+  color: #a7f3d0;
+}
+.reel-stress-result.is-err {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid #f87171;
+  color: #fecaca;
 }
 /* Native CSS @keyframes Marquee (Zero-Dep thay thế react-ticker) */
 .reel-marquee {
@@ -130,6 +208,10 @@
   justify-content: center;
   gap: 2px;
   transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.reel-stress-btn {
+  border-color: rgba(129, 140, 248, 0.75);
+  color: #c7d2fe;
 }
 .reel-action-btn:hover:not(:disabled) {
   border-color: #38bdf8;

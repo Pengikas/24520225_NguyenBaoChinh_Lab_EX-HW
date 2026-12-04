@@ -42,8 +42,44 @@ export default function ReelsFeed() {
     if (!res.ok) return;
     const updatedReel = await res.json();
     setReels((prev) =>
-      prev.map((item) => (item._id === updatedReel._id ? updatedReel : item))
+      prev.map((item) =>
+        item._id === updatedReel._id
+          ? { ...updatedReel, endorsements: Math.max(item.endorsements, updatedReel.endorsements) }
+          : item
+      )
     );
+  };
+
+  const handleStressTest = async (id, beforeCount) => {
+    const requests = Array.from({ length: 10 }, () =>
+      fetch(`${API_BASE}/api/v2/reels/${id}/endorse`, { method: 'PATCH' })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null)
+    );
+    const results = await Promise.all(requests);
+    const validResults = results.filter((item) => item && typeof item.endorsements === 'number');
+    if (validResults.length === 0) {
+      console.log(`[Reels] STRESS_TEST_10 ${id}: Before: ${beforeCount} → After: ${beforeCount} (Mismatch)`);
+      return { ok: false, before: beforeCount, after: beforeCount, received: 0 };
+    }
+
+    const highestReel = validResults.reduce((best, curr) =>
+      curr.endorsements > best.endorsements ? curr : best
+    );
+    const afterCount = Math.max(beforeCount, highestReel.endorsements);
+    const ok = validResults.length === 10 && afterCount >= beforeCount + 10;
+
+    setReels((prev) =>
+      prev.map((item) =>
+        item._id === id
+          ? { ...highestReel, endorsements: Math.max(item.endorsements, highestReel.endorsements) }
+          : item
+      )
+    );
+    console.log(
+      `[Reels] STRESS_TEST_10 ${id}: Before: ${beforeCount} → After: ${afterCount} (${ok ? 'Atomic OK' : 'Mismatch'})`
+    );
+    return { ok, before: beforeCount, after: afterCount, received: validResults.length };
   };
 
   if (loading) {
@@ -63,10 +99,25 @@ export default function ReelsFeed() {
   }
 
   return (
-    <section className="reels-viewport" aria-label="Vertical Evidence Reels Feed">
-      {reels.map((reel) => (
-        <ReelCard key={reel._id} reel={reel} onEndorse={handleEndorse} />
-      ))}
-    </section>
+    <div className="reels-shell">
+      <aside className="reels-context-banner" aria-label="Sprint 2 Handcam POV Context">
+        <span className="reels-context-tag">
+          SPRINT 2 · #JusticeForHimassTanVuu · ATOMIC PETITION COUNTER
+        </span>
+        <p className="reels-context-copy">
+          PGS viewership dropped ~66% post-ban — community demands full 60fps Handcam POV telemetry verification.
+        </p>
+      </aside>
+      <section className="reels-viewport" aria-label="Vertical Evidence Reels Feed">
+        {reels.map((reel) => (
+          <ReelCard
+            key={reel._id}
+            reel={reel}
+            onEndorse={handleEndorse}
+            onStressTest={handleStressTest}
+          />
+        ))}
+      </section>
+    </div>
   );
 }

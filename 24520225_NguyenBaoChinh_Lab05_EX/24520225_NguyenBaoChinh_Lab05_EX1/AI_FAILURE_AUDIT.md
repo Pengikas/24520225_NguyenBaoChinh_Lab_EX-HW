@@ -54,3 +54,35 @@ Every check below reflects directly observed command outputs in `24520225_Nguyen
 | **Oxlint Static Analysis (`client/`)** | `cd client && npm run lint` | `0 warnings and 0 errors` | `Found 0 warnings and 0 errors. Finished in 141ms on 8 files with 104 rules using 4 threads.` | **PASS** |
 | **English UI & Seed Verification** | `rg` scan for Vietnamese diacritics + `GET /api/profiles` | Zero Vietnamese UI/seed strings remain | `NO VIETNAMESE TEXT FOUND`; `GET /api/profiles` returned `Late-Night Coffee`, `Indie & Guitar`, `Cinema Lover` | **PASS** |
 | **Frontend Dev Server (`:5173`)** | `cd client && npm run dev` + `curl -I http://localhost:5173` | HTTP `200 OK` serving Vite React app | `VITE v8.4.1 ready in 934 ms` at `http://localhost:5173/`; `HTTP/1.1 200 OK` | **PASS** |
+
+
+---
+
+## 5. Sprint 2 Audit: Handcam POV 60fps Reels & Atomic Petition Counter
+
+### 5.1. Sprint 2 Expected Specification vs. Actual Implementation
+
+| Architectural Dimension | Expected Specification | Actual Implementation | Audit Verdict |
+| :--- | :--- | :--- | :---: |
+| **Schema & Atomic `$inc`** | Numeric `endorsements` (`min: 0`) + `Reel.findByIdAndUpdate(..., { $inc: { endorsements: 1 } }, { new: true, runValidators: true })` | Implemented verbatim in `server/models/Reel.js` and `server/routes/reels.js` with Express 5 `CastError`/`ValidationError` handling in `server/server.js`. | **MATCHES** |
+| **60fps Snap & IntersectionObserver** | `100dvh`, `scroll-snap-type: y mandatory`, `object-fit: cover`, `IntersectionObserver({ threshold: 0.75 })` with `observer.disconnect()` | Implemented in `ReelsFeed.css` and `ReelCard.jsx`, plus live `● PLAYING` / `❚❚ PAUSED` badge and `[Reels] PLAY/PAUSE <id>` console logs. | **MATCHES** |
+| **Zero-Dep UI & Accessibility** | Native CSS `@keyframes` marquee (no `react-ticker`), semantic `<button type="button">` (`≥ 44×44px`, `aria-label`, no MUI v4) | Pure CSS `@keyframes reel-marquee-scroll` with `prefers-reduced-motion`, and `48×48px` semantic buttons including **Stress Test ×10**. | **MATCHES** |
+| **Sprint 2 Context & Simultaneous Clicks** | PGS ~66% viewership drop / Handcam POV telemetry context + non-blocking Endorse + 10× `Promise.all` Stress Test | Context banner in `ReelsFeed.jsx`, Handcam POV seed in `seedReels.js`, non-blocking `handleEndorse` with `Math.max`, and `handleStressTest` ×10. | **MATCHES** |
+
+### 5.2. Sprint 2 AI Failure Modes (Caught & Prevented)
+
+| ID | Failure Mode | Root Cause | Impact | Prevention / Resolution |
+| :--- | :--- | :--- | :--- | :--- |
+| **S2-AF01** | **Read-Modify-Write Race Condition / String `likes`** | Storing `likes` as `String` or doing `reel.endorsements += 1; await reel.save()` under concurrent clicks. | Lost petition votes when multiple requests read the same initial count. | Enforced numeric `endorsements` (`min: 0`) and atomic MongoDB `$inc` via `Reel.findByIdAndUpdate`. |
+| **S2-AF02** | **Background Video Audio/Decode Leak on Rapid Scroll** | Missing `IntersectionObserver` pause branch or missing `observer.disconnect()` on unmount. | Multiple offscreen `<video>` elements decode simultaneously during rapid scrolling. | `threshold: 0.75` pauses offscreen videos immediately, logs `[Reels] PLAY/PAUSE <id>`, reflects `PLAYING`/`PAUSED` badge, and calls `observer.disconnect()`. |
+| **S2-AF03** | **Out-of-Order Network Response Regressing UI Counter** | Rapid simultaneous clicks resolve out of order and overwrite newer state with an older response (`setReels(prev => ... updatedReel)`). | Petition counter visibly flickers backward on rapid clicks even though DB incremented atomically. | Applied monotonic merge `Math.max(item.endorsements, updatedReel.endorsements)` in both `handleEndorse` and `handleStressTest`. |
+| **S2-AF04** | **Heavy Legacy UI Dependencies (`react-ticker`, MUI v4)** | Pulling legacy ticker/UI libraries into React 19 + Vite 8. | Peer-dependency conflicts and bundle bloat. | Used pure CSS `@keyframes reel-marquee-scroll` and semantic `48×48px` HTML buttons with `aria-label`. |
+
+### 5.3. Sprint 2 Verification Matrix
+
+| Requirement | Verification Method | Observed Result | Status |
+| :--- | :--- | :--- | :---: |
+| **Frontend Build (`client/`)** | `cd client && npm run build` | `vite v8.4.1`: `101 modules transformed`; `dist/index.html` (`0.48 kB`), `dist/assets/index-BK3eUZFB.css` (`7.10 kB`), `dist/assets/index--3dZBDf9.js` (`270.20 kB`) built in `641ms` | **PASS** |
+| **Frontend Lint (`client/`)** | `cd client && npm run lint` | `oxlint`: `Found 0 warnings and 0 errors. Finished in 86ms on 10 files with 104 rules using 4 threads.` | **PASS** |
+| **Database Seed (`server/`)** | `cd server && npm run seed` | `Seeded reels successfully!` (3 Handcam POV 60fps reels in `lab05_reels_db`: `12`, `19`, `27`) | **PASS** |
+| **10× Concurrent `$inc` Check** | `Promise.all` 10× `Reel.findByIdAndUpdate(..., { $inc: { endorsements: 1 } }, { new: true, runValidators: true })` | `Dual Handcam POV 60fps — KRAFTON Ban Telemetry & Petition \| Before: 27 \| After: 37` (re-seeded cleanly afterward) | **PASS** |

@@ -79,3 +79,18 @@ Companion Homework 4 Documents:
 | **HW4-M6.1** | Translate MongoDB seed profiles (`vibe`, `bio`, `Thao Vy`) to English in `server/seed.js` and re-seed database. | HW4-M5.2 | `server/seed.js` | `node seed.js` prints `Seeded profiles!`; `GET /api/profiles` returns English descriptions (`commit 7e69c26`). | `[x]` |
 | **HW4-M6.2** | Add 4-way drag/keyboard swipe animations (`Right = Like`, `Left = Pass`, `Up = Up`, `Down / Backspace = Undo`), directional badges, stacked preview card, and English UI across `client/`. | HW4-M6.1 | `client/index.html`, `client/src/components/SwipeListeners.jsx`, `client/src/components/SwipeDeck.jsx`, `client/src/index.css` | All Vietnamese strings removed; `oxlint` (`0 warnings, 0 errors`) and `vite build` pass (`commit d47d134`). | `[x]` |
 | **HW4-M6.3** | Update `project-rules.md`, `TASK_DECOMPOSITION.md`, and `AI_FAILURE_AUDIT.md` with M6 deliverables and verification results. | HW4-M6.2 | Updated governance docs | 9 clean atomic commits in `git log`, zero deleted files, and clean `git status --short` (Commit #9). | `[x]` |
+
+
+---
+
+## 3. Sprint 2: Handcam POV 60fps Reels & Atomic Petition Counter (Lab 5 Exercise 1.1 & 1.2)
+
+### Milestone S2 — Handcam POV 60fps Reels, Auto-Pause Telemetry & Atomic Petition Stress Test
+
+| Task ID | Description | Deliverables | Acceptance Criteria | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **S2-1** | Implement Exercise 1.2 backend (`Reel` numeric `endorsements` schema, `/api/v2/reels` routes, atomic `$inc`, Express 5 error handler, and `npm run seed`). | `server/models/Reel.js`, `server/routes/reels.js`, `server/seedReels.js`, `server/server.js`, `server/package.json` | `cd server && npm run seed` seeds 3 Handcam POV telemetry reels (`12`, `19`, `27`); `PATCH /api/v2/reels/:id/endorse` uses atomic `$inc`. | `[x]` |
+| **S2-2** | Implement Exercise 1.1 vertical reels UI (`100dvh`, `scroll-snap-type: y mandatory`, `object-fit: cover`, `IntersectionObserver({ threshold: 0.75 })`, native CSS `@keyframes` marquee, `≥ 44×44px` buttons) and `/reels` route. | `client/src/components/ReelCard.jsx`, `client/src/components/ReelsFeed.jsx`, `client/src/components/ReelsFeed.css`, `client/src/App.jsx` | Zero-dep UI renders full-bleed 60fps reels and keeps all Lab 4 routes intact. | `[x]` |
+| **S2-3** | Add Sprint 2 Handcam POV context banner (~66% PGS viewership drop & Handcam telemetry petition) and update `seedReels.js` copy. | `client/src/components/ReelsFeed.jsx`, `client/src/components/ReelsFeed.css`, `server/seedReels.js` | Context banner visible on `/reels`; seeded titles/descriptions reflect Handcam POV 60fps & telemetry verification. | `[x]` |
+| **S2-4** | Add Auto-Pause verification telemetry (`PLAYING`/`PAUSED` badge + `[Reels] PLAY/PAUSE <id>` console logs) and Atomic Petition simultaneous-click + **Stress Test ×10** (`Promise.all` + monotonic `Math.max`). | `client/src/components/ReelCard.jsx`, `client/src/components/ReelsFeed.jsx`, `client/src/components/ReelsFeed.css` | Rapid scroll pauses background clips cleanly; rapid/10× parallel clicks increment by `+10` with `Before: X → After: X + 10 (Atomic OK)` UI feedback. | `[x]` |
+| **S2-5** | Update governance docs and verify `vite build`, `oxlint`, `npm run seed`, and 10× concurrent `$inc`. | `PROJECT_STRUCTURE.md`, `TASK_DECOMPOSITION.md`, `AI_FAILURE_AUDIT.md`, `project-rules.md` | 0 build/lint errors, clean seed, `+10` exact concurrency result, and atomic Sprint 2 commit. | `[x]` |

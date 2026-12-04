@@ -147,3 +147,27 @@ sequenceDiagram
 | [`client/src/hooks/useAppealSlaTimer.js`](./client/src/hooks/useAppealSlaTimer.js) | High-precision countdown hook resyncing on `visibilitychange` via `/api/server-time`. |
 | [`client/src/components/FairPlayAppealPortal.jsx`](./client/src/components/FairPlayAppealPortal.jsx) | Multi-route dossier view computing `computeMatrix` with `useMemo` and rendering live SLA countdowns. |
 | [`client/src/index.css`](./client/src/index.css) | Dark-slate styling, stacked card stage transitions, directional badge themes, `cardUndoIn` keyframes, and dossier layout. |
+
+
+---
+
+## 6. Sprint 2: Handcam POV 60fps Reels & Atomic Petition Counter (Lab 5 Exercise 1.1 & 1.2)
+
+Building on the Lab 4 HW4 monorepo (`24520225_NguyenBaoChinh_Lab05_EX1`, database `lab05_reels_db`), **Sprint 2** adds vertical **Handcam POV 60fps** evidence reels and an **Atomic Petition Counter** (`#JusticeForHimassTanVuu` context: post-ban PGS viewership dropped ~66%, driving community demand for full Handcam POV telemetry verification):
+
+### 6.1. Sprint 2 Added Modules & Routes
+
+| File / Route | Layer | Responsibility |
+| :--- | :--- | :--- |
+| [`server/models/Reel.js`](./server/models/Reel.js) | Backend Model | Mongoose `Reel` schema (`title`, `player`, `description`, `audioTrack`, `videoUrl`, numeric `endorsements: { type: Number, default: 0, min: 0 }`, `{ timestamps: true }`). |
+| [`server/routes/reels.js`](./server/routes/reels.js) | Backend Router | `GET /api/v2/reels` (`.lean()`), `POST /api/v2/reels` (`201`), and `PATCH /api/v2/reels/:id/endorse` using atomic `Reel.findByIdAndUpdate(req.params.id, { $inc: { endorsements: 1 } }, { new: true, runValidators: true })`. |
+| [`server/seedReels.js`](./server/seedReels.js) | Backend Seed | Seeds 3 Handcam POV 60fps & telemetry verification reels (`Himass`, `TanVuu`, `Himass & TanVuu`) via `npm run seed` (`node seedReels.js`). |
+| [`server/server.js`](./server/server.js) | Backend Entry | Preserves all Lab 4 endpoints (`/api/profiles`, `/api/swipe`, `/api/server-time`), mounts `reelsRouter`, and adds Express 5 centralized error handling (`CastError` / `ValidationError`). |
+| [`client/src/components/ReelCard.jsx`](./client/src/components/ReelCard.jsx) | Frontend UI | `IntersectionObserver({ threshold: 0.75 })` auto-play/auto-pause with `observer.disconnect()`, visual `PLAYING`/`PAUSED` badge, console logs (`[Reels] PLAY <id>` / `[Reels] PAUSE <id>`), native CSS marquee, non-blocking Endorse button, and **Stress Test ×10** button (`≥ 44×44px`). |
+| [`client/src/components/ReelsFeed.jsx`](./client/src/components/ReelsFeed.jsx) | Frontend Feed | Sprint 2 context banner (`~66%` PGS viewership drop & Handcam POV telemetry verification), `GET /api/v2/reels` loader, monotonic `Math.max` endorsement updates, and `Promise.all` 10× concurrent stress-test handler. |
+| [`client/src/components/ReelsFeed.css`](./client/src/components/ReelsFeed.css) | Frontend CSS | `100dvh` viewport with `scroll-snap-type: y mandatory`, `object-fit: cover`, native `@keyframes reel-marquee-scroll`, `prefers-reduced-motion`, and `48×48px` semantic action buttons. |
+| `/reels` in [`client/src/App.jsx`](./client/src/App.jsx) | Client Route | Wires `ReelsFeed` into top `<NavLink>` bar while preserving `/`, `/dossier/himass`, and `/dossier/tanvuu`. |
+
+### 6.2. Sprint 2 Verification Metrics
+1. **Auto-Pause on Rapid Scrolling**: `IntersectionObserver({ threshold: 0.75 })` pauses offscreen videos immediately and logs `[Reels] PLAY <reel._id>` / `[Reels] PAUSE <reel._id>` alongside the live `● PLAYING` / `❚❚ PAUSED` badge so only the active viewport reel plays.
+2. **Atomic Petition Counter on Simultaneous Clicks**: Clicking **Endorse** fires `PATCH /api/v2/reels/:id/endorse` without double-click locks and merges responses monotonically (`Math.max`); clicking **Stress Test ×10** fires 10 parallel `PATCH` requests via `Promise.all` and renders `Before: X → After: X + 10 (Atomic OK)`.

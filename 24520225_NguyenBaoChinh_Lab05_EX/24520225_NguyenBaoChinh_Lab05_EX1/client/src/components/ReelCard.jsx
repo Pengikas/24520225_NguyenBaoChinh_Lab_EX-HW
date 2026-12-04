@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function ReelCard({ reel, onEndorse }) {
+export function ReelCard({ reel, onEndorse, onStressTest }) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const [isMuted, setIsMuted] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isEndorsing, setIsEndorsing] = useState(false);
+  const [isStressTesting, setIsStressTesting] = useState(false);
+  const [stressResult, setStressResult] = useState(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          console.log(`[Reels] PLAY ${reel._id}`);
           videoRef.current?.play().catch(() => {});
         } else {
+          console.log(`[Reels] PAUSE ${reel._id}`);
           videoRef.current?.pause();
         }
       },
@@ -20,7 +23,7 @@ export function ReelCard({ reel, onEndorse }) {
     );
     if (containerRef.current) observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [reel._id]);
 
   const handleTogglePlay = () => {
     const video = videoRef.current;
@@ -40,13 +43,18 @@ export function ReelCard({ reel, onEndorse }) {
     setIsMuted(nextMuted);
   };
 
-  const handleEndorseClick = async () => {
-    if (isEndorsing) return;
-    setIsEndorsing(true);
+  const handleEndorseClick = () => {
+    onEndorse(reel._id);
+  };
+
+  const handleStressTestClick = async () => {
+    if (isStressTesting || !onStressTest) return;
+    setIsStressTesting(true);
     try {
-      await onEndorse(reel._id);
+      const result = await onStressTest(reel._id, reel.endorsements);
+      setStressResult(result);
     } finally {
-      setIsEndorsing(false);
+      setIsStressTesting(false);
     }
   };
 
@@ -70,9 +78,29 @@ export function ReelCard({ reel, onEndorse }) {
       />
       <div className="reel-overlay">
         <div className="reel-meta">
-          <span className="reel-player-badge">@{reel.player}</span>
+          <div className="reel-badges">
+            <span className="reel-player-badge">@{reel.player}</span>
+            <span
+              className={isPlaying ? 'reel-playback-badge is-playing' : 'reel-playback-badge is-paused'}
+              aria-live="polite"
+              data-playback-state={isPlaying ? 'PLAYING' : 'PAUSED'}
+            >
+              {isPlaying ? '● PLAYING' : '❚❚ PAUSED'}
+            </span>
+          </div>
           <h2 className="reel-title">{reel.title}</h2>
           <p className="reel-description">{reel.description}</p>
+          {stressResult && (
+            <p
+              className={stressResult.ok ? 'reel-stress-result is-ok' : 'reel-stress-result is-err'}
+              role="status"
+              aria-live="polite"
+            >
+              {stressResult.ok
+                ? `Stress ×10: Before: ${stressResult.before} → After: ${stressResult.after} (Atomic OK)`
+                : `Stress ×10: Before: ${stressResult.before} → After: ${stressResult.after} (${stressResult.received}/10 responses)`}
+            </p>
+          )}
           {/* Zero-Dep Native CSS @keyframes Marquee (thay thế react-ticker) */}
           <div className="reel-marquee" aria-label={`Audio track: ${reel.audioTrack}`}>
             <div className="reel-marquee-track">
@@ -87,11 +115,20 @@ export function ReelCard({ reel, onEndorse }) {
             type="button"
             className="reel-action-btn reel-endorse-btn"
             aria-label={`Endorse ${reel.title}. Current endorsements: ${reel.endorsements}`}
-            disabled={isEndorsing}
             onClick={handleEndorseClick}
           >
             <span aria-hidden="true">▲</span>
             <span>{reel.endorsements}</span>
+          </button>
+          <button
+            type="button"
+            className="reel-action-btn reel-stress-btn"
+            aria-label="Stress test 10 simultaneous endorsements"
+            disabled={isStressTesting}
+            onClick={handleStressTestClick}
+          >
+            <span aria-hidden="true">⚡</span>
+            <span>{isStressTesting ? '...' : '×10'}</span>
           </button>
           <button
             type="button"

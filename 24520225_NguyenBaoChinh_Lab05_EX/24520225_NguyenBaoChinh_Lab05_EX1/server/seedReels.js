@@ -8,26 +8,29 @@ await mongoose.connect(process.env.MONGODB_URI);
 await Reel.deleteMany({});
 await Reel.insertMany([
   {
-    title: 'Himass — Erangel Clutch POV Analysis',
+    title: 'Himass — Handcam POV 60fps Erangel Clutch Telemetry',
     player: 'Himass',
-    description: 'Frame-by-frame crosshair placement & recoil telemetry check.',
-    audioTrack: 'Original Match Comms — PUBG Global Series Replay',
+    description:
+      '60fps Handcam POV verification: raw mouse-hand kinematics, frame-by-frame crosshair placement & zero-macro recoil telemetry.',
+    audioTrack: 'Handcam POV 60fps Stage Audio — PGS Erangel Replay (#JusticeForHimassTanVuu)',
     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
     endorsements: 12,
   },
   {
-    title: 'TanVuu — Miramar Smoke Spray Verification',
+    title: 'TanVuu — Handcam POV 60fps Miramar Smoke Spray Audit',
     player: 'TanVuu',
-    description: 'Audio cue alignment and minimap callout synchronization.',
-    audioTrack: 'LAN Stage Feed — #JusticeForHimassTanVuu Archive',
+    description:
+      'Full Handcam POV telemetry check: desk-cam micro-adjustments synced with minimap callouts and LAN audio cues.',
+    audioTrack: 'LAN Handcam Feed — #JusticeForHimassTanVuu Telemetry Archive',
     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
     endorsements: 19,
   },
   {
-    title: 'Dual POV — KRAFTON Ban Timeline Breakdown',
+    title: 'Dual Handcam POV 60fps — KRAFTON Ban Telemetry & Petition',
     player: 'Himass & TanVuu',
-    description: 'Server-tick comparison and zero-anomaly input logs.',
-    audioTrack: 'Technical Audit Commentary — S3T Evidence Desk',
+    description:
+      'Post-ban PGS viewership dropped ~66%; side-by-side 60fps Handcam telemetry & server-tick audit backing the community petition.',
+    audioTrack: 'S3T Evidence Desk — Handcam POV Telemetry & Atomic Petition Audit',
     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
     endorsements: 27,
   },
