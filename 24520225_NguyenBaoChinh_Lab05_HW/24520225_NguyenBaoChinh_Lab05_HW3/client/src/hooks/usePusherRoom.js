@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Pusher from 'pusher-js';
 
-// Singleton instance -> luôn giữ ĐÚNG 1 WebSocket duy nhất toàn ứng dụng
+// Singleton instance -> keeps EXACTLY 1 shared WebSocket connection across the entire app
 let sharedPusherClient = null;
 
 function getSharedPusherClient() {
@@ -14,7 +14,7 @@ function getSharedPusherClient() {
 }
 
 export function usePusherRoom(roomId, onMessage) {
-  // Dùng ref để callback mới nhất luôn chạy mà KHÔNG cần re-subscribe channel
+  // Use a ref so the latest callback always runs WITHOUT re-subscribing to the channel
   const callbackRef = useRef(onMessage);
   callbackRef.current = onMessage;
 

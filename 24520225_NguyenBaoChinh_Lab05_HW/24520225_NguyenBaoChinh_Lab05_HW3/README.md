@@ -1,7 +1,7 @@
 # Homework 3: Multi-Room Real-Time Chat & Production Deploy (UIT // S3T Lab 5)
 
-- **Live Frontend URL:** `<dán link Vercel/Netlify của bạn sau khi deploy>`
-- **Live Backend URL:** `<dán link Render/Railway của bạn sau khi deploy>`
+- **Live Frontend URL:** `<paste your deployed Vercel/Netlify URL here>`
+- **Live Backend URL:** `<paste your deployed Render/Railway URL here>`
 - **Code Contract Reference:** Part 2, Slide 32
 
 ## Key Architecture Highlights

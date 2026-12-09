@@ -26,13 +26,13 @@ export default function App() {
   const [draft, setDraft] = useState('');
   const [status, setStatus] = useState('');
 
-  // Lắng nghe trạng thái đăng nhập Firebase v10+
+  // Listen to Firebase v10+ authentication state changes
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (currentUser) => setUser(currentUser));
     return () => unsub();
   }, []);
 
-  // Tải lịch sử tin nhắn của phòng hiện tại (kèm AbortController)
+  // Load message history for the active room (with AbortController cleanup)
   useEffect(() => {
     const controller = new AbortController();
     setMessages([]);
@@ -47,7 +47,7 @@ export default function App() {
     return () => controller.abort();
   }, [activeRoom]);
 
-  // Leak-free Singleton Pusher subscription (1 WebSocket duy nhất)
+  // Leak-free Singleton Pusher subscription (single persistent WebSocket)
   const handleIncoming = useCallback((incoming) => {
     setMessages((prev) =>
       prev.some((m) => m._id === incoming._id) ? prev : [...prev, incoming]

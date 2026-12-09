@@ -34,7 +34,7 @@ roomsRouter.get('/rooms/:roomId/messages', async (req, res) => {
   res.json({ roomId, count: messages.length, messages });
 });
 
-// POST /api/v2/rooms/:roomId/messages (BẮT BUỘC qua verifyFirebaseToken -> 401 nếu sai)
+// POST /api/v2/rooms/:roomId/messages (MUST pass verifyFirebaseToken -> HTTP 401 if invalid)
 roomsRouter.post('/rooms/:roomId/messages', verifyFirebaseToken, async (req, res) => {
   const { roomId } = req.params;
   if (!ALLOWED_ROOMS.includes(roomId)) {
@@ -54,7 +54,7 @@ roomsRouter.post('/rooms/:roomId/messages', verifyFirebaseToken, async (req, res
     text,
   });
 
-  // Fallback chỉ khi local MongoDB chưa bật Replica Set (trên Atlas, Change Stream tự phát)
+  // Fallback only when local MongoDB lacks a Replica Set (on Atlas, the Change Stream broadcasts automatically)
   if (!isChangeStreamActive()) {
     const pusher = getPusher();
     if (pusher) {

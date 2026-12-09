@@ -14,7 +14,7 @@ export function startScopedChangeStream() {
     return null;
   }
 
-  // Scoped pipeline: chỉ theo dõi insert thuộc đúng 2 phòng được phép
+  // Scoped pipeline: watch only insert events belonging to the 2 allowed rooms
   const pipeline = [
     {
       $match: {

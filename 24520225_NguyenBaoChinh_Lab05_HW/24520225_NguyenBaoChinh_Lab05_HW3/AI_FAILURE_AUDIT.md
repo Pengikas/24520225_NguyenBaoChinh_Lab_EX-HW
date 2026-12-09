@@ -1,6 +1,6 @@
 # AI_FAILURE_AUDIT.md — Hallucination & Failure Log (15% Grade)
 
-Tài liệu ghi nhận các lỗi thực tế do AI sinh ra (hallucination / anti-pattern) và các lỗ hổng kế thừa từ bài nền tảng `Lab05_EX2`, kèm cách phát hiện, cách sửa triệt để trong mã nguồn `24520225_NguyenBaoChinh_Lab05_HW3` và ma trận kiểm chứng.
+This document records real AI-generated bugs (hallucinations / anti-patterns) and inherited gaps from the baseline exercise `Lab05_EX2`, along with detection methods, root-cause fixes in `24520225_NguyenBaoChinh_Lab05_HW3`, and the verification matrix.
 
 ---
 

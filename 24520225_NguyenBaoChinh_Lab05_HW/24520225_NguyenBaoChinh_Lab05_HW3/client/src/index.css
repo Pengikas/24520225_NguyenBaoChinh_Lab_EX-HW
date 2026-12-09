@@ -85,7 +85,7 @@ button:focus-visible, input:focus-visible {
   margin-top: 0.15rem;
 }
 
-/* Adaptive Drawer: tự chuyển sang Drawer overlay khi container <= 600px */
+/* Adaptive Drawer: switch to overlay drawer when container <= 600px */
 @container chat-shell (max-width: 600px) {
   .chat-shell {
     grid-template-columns: 1fr;
