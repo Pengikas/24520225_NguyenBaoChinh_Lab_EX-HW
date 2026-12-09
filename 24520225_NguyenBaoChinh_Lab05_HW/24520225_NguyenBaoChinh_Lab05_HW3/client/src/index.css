@@ -1,0 +1,199 @@
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --border: #334155;
+  --text: #f8fafc;
+  --text-muted: #cbd5e1;
+  --bubble-in: #1e293b;   /* contrast vs #f8fafc: 13.9:1 */
+  --bubble-out: #0369a1;  /* contrast vs #ffffff: 5.9:1 */
+  --accent: #38bdf8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100dvh;
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Container Query Root placed on #root so .chat-shell itself can be queried */
+#root {
+  container-type: inline-size;
+  container-name: chat-shell;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chat-shell {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  position: relative;
+}
+
+.drawer-toggle {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.room-sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.room-btn {
+  width: 100%;
+  min-height: 52px; /* >= 44px touch target */
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.room-btn[aria-current='page'] {
+  background: #0369a1;
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.room-subtitle {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+/* Adaptive Drawer: tự chuyển sang Drawer overlay khi container <= 600px */
+@container chat-shell (max-width: 600px) {
+  .chat-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .drawer-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .room-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(84vw, 300px);
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .room-sidebar[data-open='true'] {
+    transform: translateX(0);
+    box-shadow: 0 0 0 100vw rgba(2, 6, 23, 0.72);
+  }
+}
+
+.chat-main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-width: 0;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.auth-btn, .send-btn {
+  min-width: 44px;
+  min-height: 44px; /* WCAG 2.2 AA touch target */
+  padding: 0 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: #0369a1;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.messages-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bubble {
+  max-width: min(78%, 540px);
+  padding: 0.7rem 0.95rem;
+  border-radius: 14px;
+  background: var(--bubble-in);
+  color: #f8fafc;
+  align-self: flex-start;
+  line-height: 1.45;
+}
+
+.bubble-own {
+  background: var(--bubble-out);
+  color: #ffffff;
+  align-self: flex-end;
+}
+
+.bubble-meta {
+  display: block;
+  font-size: 0.75rem;
+  color: #e2e8f0;
+  margin-bottom: 0.2rem;
+  font-weight: 600;
+}
+
+.composer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.composer-input {
+  flex: 1;
+  min-height: 44px; /* >= 44px */
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
