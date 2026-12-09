@@ -1,0 +1,216 @@
+:root {
+  --bg: #070b14;
+  --surface: #0f172a;
+  --surface-glass: rgba(15, 23, 42, 0.86);
+  --border: #334155;
+  --text: #f8fafc;
+  --text-muted: #cbd5e1;
+  --cyan: #38bdf8;
+  --indigo: #818cf8;
+  --emerald: #34d399;
+  --amber: #fbbf24;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100dvh;
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+
+/* WCAG 2.2 AA Keyboard Focus */
+button:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Header & Filters */
+.filter-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 30;
+  background: linear-gradient(to bottom, rgba(7, 11, 20, 0.96), rgba(7, 11, 20, 0.72));
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brand-title { font-size: 1rem; font-weight: 700; }
+.brand-subtitle { font-size: 0.75rem; color: var(--cyan); }
+.filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.filter-group { display: inline-flex; gap: 0.35rem; flex-wrap: wrap; }
+
+.pill-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.pill-btn[aria-pressed='true'] {
+  background: #0284c7;
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+
+.timeline-btn { background: #312e81; border-color: var(--indigo); }
+
+/* 100dvh Vertical Scroll-Snap Feed */
+.reels-feed {
+  height: 100dvh;
+  width: 100%;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.reel-slide {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #020617;
+  overflow: hidden;
+}
+
+.reel-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.78);
+}
+
+/* Recoil Telemetry HUD */
+.telemetry-hud {
+  position: absolute;
+  left: 1rem;
+  right: 5.5rem;
+  bottom: 1.5rem;
+  z-index: 20;
+  max-width: 720px;
+  background: var(--surface-glass);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  backdrop-filter: blur(8px);
+}
+
+.hud-badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.5rem; }
+.badge {
+  font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px;
+  background: rgba(56, 189, 248, 0.16); color: #e0f2fe; border: 1px solid rgba(56, 189, 248, 0.4);
+}
+.badge-stage { background: rgba(129, 140, 248, 0.2); border-color: rgba(129, 140, 248, 0.5); }
+
+.reel-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.35rem; }
+.reel-summary { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.7rem; line-height: 1.4; }
+
+.telemetry-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.metric-box {
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+
+.metric-label { display: block; font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); }
+.metric-value { font-family: ui-monospace, Menlo, monospace; font-size: 0.95rem; font-weight: 700; color: var(--emerald); }
+
+/* Pure CSS @keyframes Marquee */
+.marquee-viewport {
+  overflow: hidden;
+  white-space: nowrap;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+  padding-top: 0.45rem;
+}
+
+.marquee-track {
+  display: inline-block;
+  padding-left: 100%;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--amber);
+  animation: telemetry-marquee 18s linear infinite;
+}
+
+.marquee-viewport:hover .marquee-track { animation-play-state: paused; }
+
+@keyframes telemetry-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; padding-left: 0; }
+}
+
+/* Action Rail */
+.reel-actions {
+  position: absolute;
+  right: 1rem;
+  bottom: 2rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0.5rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-glass);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.action-btn[aria-pressed='true'] { background: #065f46; border-color: var(--emerald); }
+
+.status-banner {
+  position: fixed; top: 4.5rem; right: 1rem; z-index: 40;
+  background: var(--surface); border: 1px solid var(--cyan);
+  padding: 0.55rem 0.9rem; border-radius: 10px; font-size: 0.82rem;
+}
+
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.84);
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+
+.modal-card {
+  width: 100%; max-width: 640px; max-height: 85dvh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--indigo); border-radius: 16px; padding: 1.25rem;
+}
+
+.timeline-list { list-style: none; margin-top: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.timeline-item { border-left: 3px solid var(--cyan); padding-left: 0.85rem; }
+.empty-state { height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; }
