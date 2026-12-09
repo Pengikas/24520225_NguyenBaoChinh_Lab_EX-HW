@@ -1,0 +1,12 @@
+# #JusticeForHimassTanVuu — Agentic WebMCP Evidence & Chat Copilot
+> Dual-Interface Web App serving Human Users & Browser AI Agents (W3C WebMCP 2026).
+
+## WebMCP Imperative Tools (navigator.modelContext)
+- queryEvidenceTelemetry [readOnlyHint: true]: Returns 60fps stability, verticalRecoilDeg, and syncOffsetMs telemetry metrics by player (Himass | TanVuu) or caseCode.
+- compareBanTimeline [readOnlyHint: true]: Compares official Sept 23, 2026 server ban log timestamps against 60fps handcam POV proof.
+- draftCommunityAppeal [readOnlyHint: false]: Mutating tool requiring strict Zod inputSchema validation AND explicit Human-in-the-Loop approval via client.requestUserInteraction().
+
+## Safety & Governance Policy
+- Zero silent mutations: All write actions require interactive human confirmation.
+- Prompt-injection defense: Untrusted chat streams are delimited and sanitized before tool execution.
+- Reference: UIT S3T Lab 5 — Part 2, Slide 31.

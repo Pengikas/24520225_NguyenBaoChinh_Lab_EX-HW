@@ -1,0 +1,20 @@
+# Strict Agent & Crawler Policy — #JusticeForHimassTanVuu
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /api/internal/
+Disallow: /admin/
+Disallow: /private/
+
+# AI Crawlers: allow public evidence discovery only, disallow automated write/scrape endpoints
+User-agent: GPTBot
+Allow: /llms.txt
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /llms.txt
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /llms.txt
+Disallow: /api/
