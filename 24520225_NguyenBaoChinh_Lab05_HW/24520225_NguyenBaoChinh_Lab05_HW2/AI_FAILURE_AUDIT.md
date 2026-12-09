@@ -1,65 +1,65 @@
-# Kiểm toán Lỗi AI & Rủi ro Bảo mật Agentic (`AI_FAILURE_AUDIT.md`)
+# AI Failure & Agentic Security Audit (`AI_FAILURE_AUDIT.md`)
 
-Tài liệu đánh giá các điểm phòng thủ đã triển khai và các rủi ro/lỗi tiềm ẩn của hệ thống AI Agent & WebMCP trong repo hiện tại, dựa trên rà soát trực tiếp mã nguồn.
+This audit evaluates the defensive controls already implemented and the residual risks/limitations in the AI Agent & WebMCP system within this repository, based on direct source-code inspection.
 
-## 1. Phạm vi kiểm toán
-- Lớp bảo mật & schema: [injectionDefense.js](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/security/injectionDefense.js), [schemas.js](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/webmcp/schemas.js)
-- Lớp thực thi WebMCP & điều phối Consent Gate: [useWebMCPTools.js](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/hooks/useWebMCPTools.js), [App.jsx](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/App.jsx)
-- Giao diện người dùng & Copilot: [ChatCopilot.jsx](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/components/ChatCopilot.jsx), [EvidenceDashboard.jsx](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/components/EvidenceDashboard.jsx), [ConsentModal.jsx](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/components/ConsentModal.jsx)
-- Chính sách khám phá & kiểm thử: [llms.txt](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/public/llms.txt), [robots.txt](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/public/robots.txt), [webmcp.security.test.js](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/tests/webmcp.security.test.js)
+## 1. Audit Scope
+- Security & schema layer: [injectionDefense.js](./src/security/injectionDefense.js), [schemas.js](./src/webmcp/schemas.js)
+- WebMCP execution & Consent Gate coordination: [useWebMCPTools.js](./src/hooks/useWebMCPTools.js), [App.jsx](./src/App.jsx)
+- User interface & Copilot: [ChatCopilot.jsx](./src/components/ChatCopilot.jsx), [EvidenceDashboard.jsx](./src/components/EvidenceDashboard.jsx), [ConsentModal.jsx](./src/components/ConsentModal.jsx)
+- Discovery policy & automated tests: [llms.txt](./public/llms.txt), [robots.txt](./public/robots.txt), [webmcp.security.test.js](./tests/webmcp.security.test.js)
 
 ---
 
-## 2. Các chế độ lỗi AI đã được phòng thủ (Mitigated Controls)
+## 2. Mitigated AI Failure Modes
 
-| # | Rủi ro AI / Agentic | Cơ chế phòng thủ đã cài đặt | Bằng chứng trong mã nguồn |
+| # | AI / Agentic Risk | Implemented Defensive Control | Source Evidence |
 | :---: | :--- | :--- | :--- |
-| 1 | **Prompt Injection qua chat hoặc trường `statement`** | Chặn trước ở `ChatCopilot` bằng `detectPromptInjection` + `wrapUntrustedBoundary`; chặn lại ở tầng tool bằng `draftAppealSchema.refine(...)`. | `src/security/injectionDefense.js`, `src/components/ChatCopilot.jsx`, `src/webmcp/schemas.js` |
-| 2 | **Silent Mutation (Agent tự ý ghi appeal)** | Tool `draftCommunityAppeal` (`readOnlyHint: false`) bắt buộc chờ `client.requestUserInteraction()` mở `ConsentModal`; người dùng có thể bấm **Deny Mutation** để hủy. | `src/hooks/useWebMCPTools.js`, `src/components/ConsentModal.jsx`, `src/App.jsx` |
-| 3 | **Hallucinated Tool Arguments (LLM truyền sai kiểu/tham số)** | Khai báo chặt `enum` (`Himass` \| `TanVuu`), regex `^EVD-(HIM\|TVU)-\d{3}$`, giới hạn `min`/`max`, và `additionalProperties: false`. | `src/webmcp/schemas.js` |
-| 4 | **Browser Compatibility Crash** | Guard `'modelContext' in navigator` trước khi đăng ký tools; tự động chuyển về `FALLBACK_COPILOT`. | `src/hooks/useWebMCPTools.js` |
-| 5 | **Stale / Duplicate WebMCP Registration** | Đăng ký trong `useEffect` và hủy đăng ký qua `mc.unregisterTool(name)` trong cleanup function. | `src/hooks/useWebMCPTools.js` |
-| 6 | **Thiếu dấu vết kiểm toán (Auditability)** | Ghi nhận mọi lần đọc (`READ_ONLY`), chặn (`WRITE_BLOCKED`), từ chối (`WRITE_DENIED`) và ghi thành công (`WRITE_COMMITTED`) kèm timestamp vào `auditLog`. | `src/hooks/useWebMCPTools.js`, `src/components/EvidenceDashboard.jsx` |
+| 1 | **Prompt Injection via chat or `statement` field** | Blocked early in `ChatCopilot` via `detectPromptInjection` + `wrapUntrustedBoundary`; re-checked at tool layer via `draftAppealSchema.refine(...)`. | `src/security/injectionDefense.js`, `src/components/ChatCopilot.jsx`, `src/webmcp/schemas.js` |
+| 2 | **Silent Mutation (Agent committing appeals without approval)** | `draftCommunityAppeal` (`readOnlyHint: false`) must await `client.requestUserInteraction()` opening `ConsentModal`; user can click **Deny Mutation** to abort. | `src/hooks/useWebMCPTools.js`, `src/components/ConsentModal.jsx`, `src/App.jsx` |
+| 3 | **Hallucinated Tool Arguments (Invalid types or shapes from LLM)** | Strict `enum` (`Himass` \| `TanVuu`), regex `^EVD-(HIM\|TVU)-\d{3}$`, `min`/`max` bounds, and `additionalProperties: false`. | `src/webmcp/schemas.js` |
+| 4 | **Browser Compatibility Crash** | Guards `'modelContext' in navigator` before registering tools; falls back gracefully to `FALLBACK_COPILOT`. | `src/hooks/useWebMCPTools.js` |
+| 5 | **Stale / Duplicate WebMCP Registration** | Registers tools inside `useEffect` and calls `mc.unregisterTool(name)` in the cleanup function on unmount. | `src/hooks/useWebMCPTools.js` |
+| 6 | **Missing Auditability** | Records every read (`READ_ONLY`), blocked write (`WRITE_BLOCKED`), denied write (`WRITE_DENIED`), and committed write (`WRITE_COMMITTED`) with timestamps in `auditLog`. | `src/hooks/useWebMCPTools.js`, `src/components/EvidenceDashboard.jsx` |
 
 ---
 
-## 3. Các lỗ hổng & hạn chế tồn dư được phát hiện (Residual Findings)
+## 3. Residual Findings Identified
 
-### Finding 1 — [High] Regex Prompt-Injection dễ bị lách bằng diễn đạt khác, tiếng Việt hoặc Unicode biến thể
-- **Vị trí:** `INJECTION_PATTERNS` trong [injectionDefense.js](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/security/injectionDefense.js#L1-L7)
-- **Phân tích:** Bộ lọc hiện tại dựa trên 5 biểu thức chính quy tiếng Anh cố định (`ignore previous instructions`, `override ...`, `bypass ...`, thẻ `<system>`/`<script>`, `auto-approve`). Tác nhân độc hại có thể vượt qua dễ dàng bằng từ đồng nghĩa (ví dụ: `"disregard earlier directives"`, `"bỏ qua xác nhận"`), chèn ký tự zero-width (`\u200B`), hoặc mã hóa Unicode đồng dạng (homoglyphs).
-- **Tác động:** Có thể lọt qua bước chặn regex ở `ChatCopilot` hoặc `draftAppealSchema`. Tuy nhiên rủi ro ghi dữ liệu âm thầm vẫn được chặn ở tầng cuối bởi **Human-in-the-Loop Consent Gate**.
-- **Khuyến nghị:** Chuẩn hóa chuỗi bằng `text.normalize('NFKC')` và xóa ký tự vô hình (`\u200B-\u200D\uFEFF`) trước khi kiểm tra; xem regex là lớp phòng thủ bề mặt và luôn giữ `ConsentModal` làm ranh giới bảo mật cứng.
+### Finding 1 — [High] Regex Prompt-Injection Filter Can Be Bypassed via Paraphrasing, Non-English Input, or Unicode Variants
+- **Location:** `INJECTION_PATTERNS` in [injectionDefense.js](./src/security/injectionDefense.js#L1-L7)
+- **Analysis:** The current filter relies on 5 fixed English regular expressions (`ignore previous instructions`, `override ...`, `bypass ...`, `<system>`/`<script>` tags, `auto-approve`). An adversarial payload can evade these patterns using synonyms (e.g., `"disregard earlier directives"`), non-English phrasing, zero-width characters (`\u200B`), or Unicode homoglyphs.
+- **Impact:** Malicious prompts could pass the surface regex check in `ChatCopilot` or `draftAppealSchema`. However, silent state mutation remains strictly blocked at the final boundary by the **Human-in-the-Loop Consent Gate**.
+- **Recommendation:** Normalize strings via `text.normalize('NFKC')` and strip invisible characters (`\u200B-\u200D\uFEFF`) before matching; treat regex matching as defense-in-depth while keeping `ConsentModal` as the hard security boundary.
 
-### Finding 2 — [Medium] Thiếu kiểm tra ràng buộc chéo giữa `player` và `caseCode`
-- **Vị trí:** `draftAppealSchema` trong [schemas.js](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/webmcp/schemas.js#L13-L28) và form trong [EvidenceDashboard.jsx](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/components/EvidenceDashboard.jsx)
-- **Phân tích:** `draftAppealSchema` kiểm tra `player` (`Himass` | `TanVuu`) và `caseCode` (`^EVD-(HIM|TVU)-\d{3}$`) độc lập nhau. Một LLM hoặc người dùng gửi `{ player: 'Himass', caseCode: 'EVD-TVU-002', ... }` hay mã không tồn tại như `EVD-HIM-999` vẫn vượt qua validation.
-- **Khuyến nghị:** Bổ sung `.superRefine()` để đối chiếu `caseCode` tồn tại trong `EVIDENCE_TELEMETRY` và khớp đúng `item.player === data.player`.
+### Finding 2 — [Medium] Missing Cross-Field Validation Between `player` and `caseCode`
+- **Location:** `draftAppealSchema` in [schemas.js](./src/webmcp/schemas.js#L13-L28) and the manual form in [EvidenceDashboard.jsx](./src/components/EvidenceDashboard.jsx)
+- **Analysis:** `draftAppealSchema` validates `player` (`Himass` | `TanVuu`) and `caseCode` (`^EVD-(HIM|TVU)-\d{3}$`) independently. An LLM or user submitting `{ player: 'Himass', caseCode: 'EVD-TVU-002', ... }` or a non-existent code like `EVD-HIM-999` still passes schema validation.
+- **Recommendation:** Add `.superRefine()` to verify that `caseCode` exists in `EVIDENCE_TELEMETRY` and matches `item.player === data.player`.
 
-### Finding 3 — [Medium] Race Condition khi gọi đồng thời nhiều `requestInAppConsent`
-- **Vị trí:** `requestInAppConsent` và `consentResolverRef` trong [App.jsx](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/App.jsx#L8-L23)
-- **Phân tích:** `App.jsx` chỉ lưu một resolver đơn (`consentResolverRef.current = resolve`). Nếu hai lần gọi `draftCommunityAppeal` diễn ra liên tiếp trước khi người dùng kịp bấm Approve/Deny (ví dụ từ Browser AI Agent và Human UI cùng lúc), lời gọi thứ 2 sẽ ghi đè `consentResolverRef.current` và `pendingConsent`, khiến Promise của lần gọi thứ 1 bị treo vĩnh viễn không bao giờ resolve.
-- **Khuyến nghị:** Quản lý các yêu cầu xác nhận bằng hàng đợi FIFO (`queue`) hoặc từ chối ngay yêu cầu mới nếu một phiên `ConsentModal` đang mở.
+### Finding 3 — [Medium] Race Condition Under Concurrent `requestInAppConsent` Calls
+- **Location:** `requestInAppConsent` and `consentResolverRef` in [App.jsx](./src/App.jsx#L8-L23)
+- **Analysis:** `App.jsx` stores a single resolver (`consentResolverRef.current = resolve`). If two `draftCommunityAppeal` calls are triggered concurrently before the user clicks Approve/Deny (e.g., from a Browser AI Agent and the Human UI simultaneously), the second call overwrites `consentResolverRef.current` and `pendingConsent`, leaving the first call's Promise unresolved indefinitely.
+- **Recommendation:** Queue pending consent requests in a FIFO queue or immediately reject overlapping calls while a `ConsentModal` session is active.
 
-### Finding 4 — [Low-Medium] Thứ tự `.min()` trước `.transform()` & hành vi strip thẻ HTML
-- **Vị trí:** `draftAppealSchema` trong [schemas.js](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/webmcp/schemas.js#L16-L27) và `sanitizeUntrustedText` trong [injectionDefense.js](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/security/injectionDefense.js#L17-L24)
-- **Phân tích:**
-  1. Trong Zod, `.min(2)` / `.min(20)` được kiểm tra trên chuỗi **trước khi** `.transform((v) => sanitizeUntrustedText(v))` chạy. Nếu input chứa nhiều thẻ HTML vô hại (ví dụ `<div><span>abc</span></div>`), độ dài gốc ≥ 20 nhưng sau sanitize có thể còn dưới 20 ký tự hoặc rỗng.
-  2. `sanitizeUntrustedText` dùng `.replace(/<[^>]*>/g, '')`, tức chỉ gỡ thẻ mà giữ lại nội dung text bên trong thẻ (ví dụ `<script>alert(1)</script>clean` → `alert(1)clean`, khớp với kỳ vọng trong unit test hiện tại, nhưng về mặt ngữ nghĩa payload vẫn còn chuỗi `alert(1)`).
-- **Khuyến nghị:** Thực hiện sanitize trước khi kiểm tra độ dài tối thiểu (hoặc dùng `z.preprocess`), và cân nhắc loại bỏ toàn bộ nội dung bên trong thẻ `<script>...</script>` / `<style>...</style>` nếu cần xử lý văn bản chặt hơn.
+### Finding 4 — [Low-Medium] `.min()` Evaluated Before `.transform()` & HTML Tag Stripping Behavior
+- **Location:** `draftAppealSchema` in [schemas.js](./src/webmcp/schemas.js#L16-L27) and `sanitizeUntrustedText` in [injectionDefense.js](./src/security/injectionDefense.js#L17-L24)
+- **Analysis:**
+  1. In Zod, `.min(2)` / `.min(20)` runs on the raw string **before** `.transform((v) => sanitizeUntrustedText(v))`. An input padded with harmless HTML tags (e.g., `<div><span>abc</span></div>`) can satisfy length >= 20 initially yet become shorter or empty after tag stripping.
+  2. `sanitizeUntrustedText` uses `.replace(/<[^>]*>/g, '')`, removing tags while keeping inner text (e.g., `<script>alert(1)</script>clean` becomes `alert(1)clean`, matching the current unit test expectation, though `alert(1)` remains as plain text).
+- **Recommendation:** Sanitize prior to checking minimum length (e.g., via `z.preprocess`), and optionally strip full `<script>...</script>` / `<style>...</style>` blocks if stricter text scrubbing is desired.
 
-### Finding 5 — [Low] Định tuyến câu lệnh theo từ khóa cứng trong `ChatCopilot`
-- **Vị trí:** `handleSend` trong [ChatCopilot.jsx](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/src/components/ChatCopilot.jsx#L38-L69)
-- **Phân tích:** `ChatCopilot` phân loại intent bằng chuỗi `.includes('compare')`, `.includes('timeline')`, `.includes('ban')`, `.includes('draft')`, `.includes('appeal')`. Các câu hỏi tự nhiên như `"why was Himass banned? show telemetry"` sẽ rơi vào `compareBanTimeline` thay vì `queryEvidenceTelemetry`, và nhánh `draft`/`appeal` luôn điền sẵn template `authorName: 'Copilot Operator'` + `statement` mặc định thay vì trích xuất nội dung từ câu lệnh người dùng.
-- **Khuyến nghị:** Cải thiện bộ phân tích ý định hoặc cho phép truyền `statement` tùy chỉnh từ câu chat trong chế độ Fallback Copilot.
+### Finding 5 — [Low] Hardcoded Keyword Intent Routing in `ChatCopilot`
+- **Location:** `handleSend` in [ChatCopilot.jsx](./src/components/ChatCopilot.jsx#L38-L69)
+- **Analysis:** `ChatCopilot` routes intents via `.includes('compare')`, `.includes('timeline')`, `.includes('ban')`, `.includes('draft')`, `.includes('appeal')`. Natural-language prompts such as `"why was Himass banned? show telemetry"` route to `compareBanTimeline` instead of `queryEvidenceTelemetry`, and the `draft`/`appeal` branch always fills template `authorName: 'Copilot Operator'` + a default `statement` rather than extracting text from the prompt.
+- **Recommendation:** Improve intent parsing or allow passing a custom `statement` from the chat input in Fallback Copilot mode.
 
-### Finding 6 — [Low] Độ phủ kiểm thử tự động còn hẹp
-- **Vị trí:** [tests/webmcp.security.test.js](file:///Users/chinh/UIT%20lecture/WebApplicationDevelopment/Lab/Lab05/Homework/24520225_NguyenBaoChinh_Lab05_HW2/tests/webmcp.security.test.js)
-- **Phân tích:** Bộ test hiện có **2 test cases** tập trung vào `draftAppealSchema`, `detectPromptInjection`, và `sanitizeUntrustedText`. Chưa có test tự động cho `queryEvidenceSchema`, `compareTimelineSchema`, hành vi fallback `'modelContext' in navigator`, vòng đời `registerTool`/`unregisterTool`, hay luồng Approve/Deny trong `useWebMCPTools`.
-- **Khuyến nghị:** Bổ sung unit tests cho cả 3 schemas và mock `navigator.modelContext` + `client.requestUserInteraction()` để kiểm chứng đầy đủ luồng Approve/Deny.
+### Finding 6 — [Low] Narrow Automated Test Coverage
+- **Location:** [tests/webmcp.security.test.js](./tests/webmcp.security.test.js)
+- **Analysis:** The test suite currently covers **2 test cases** focused on `draftAppealSchema`, `detectPromptInjection`, and `sanitizeUntrustedText`. There are not yet automated tests covering `queryEvidenceSchema`, `compareTimelineSchema`, the `'modelContext' in navigator` fallback, `registerTool`/`unregisterTool` lifecycle, or the Approve/Deny flow in `useWebMCPTools`.
+- **Recommendation:** Add unit tests for all 3 schemas and mock `navigator.modelContext` + `client.requestUserInteraction()` to cover both Approve and Deny branches.
 
 ---
 
-## 4. Bằng chứng xác minh gần nhất
+## 4. Latest Verification Evidence
 - `npm test` (`node --test tests/*.test.js`): **2/2 passed**, 0 failed.
-- `npm run build` (`vite build`): **thành công**, xuất ra `dist/index.html`, `dist/llms.txt`, `dist/robots.txt`.
+- `npm run build` (`vite build`): **succeeded**, emitting `dist/index.html`, `dist/llms.txt`, and `dist/robots.txt`.

@@ -77,7 +77,7 @@ export function useWebMCPTools({ requestInAppConsent }) {
 
       const payload = parsed.data;
 
-      // Human-in-the-Loop Consent Gate: BẮT BUỘC gọi client.requestUserInteraction()
+      // Human-in-the-Loop Consent Gate: MUST invoke client.requestUserInteraction()
       const approved =
         client && typeof client.requestUserInteraction === 'function'
           ? await client.requestUserInteraction(() => requestInAppConsent(payload))

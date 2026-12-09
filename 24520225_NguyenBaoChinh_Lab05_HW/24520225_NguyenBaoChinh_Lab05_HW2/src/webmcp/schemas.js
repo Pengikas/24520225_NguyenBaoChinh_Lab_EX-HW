@@ -31,7 +31,7 @@ export const draftAppealSchema = z.object({
     .transform((v) => sanitizeUntrustedText(v, 500)),
 });
 
-// JSON Schema chuẩn W3C WebMCP cho navigator.modelContext.registerTool()
+// W3C WebMCP JSON Schemas for navigator.modelContext.registerTool()
 export const WEBMCP_JSON_SCHEMAS = {
   queryEvidenceTelemetry: {
     type: 'object',

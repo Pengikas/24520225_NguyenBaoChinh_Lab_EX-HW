@@ -29,7 +29,7 @@ export function ChatCopilot({
     setInput('');
     appendMsg('user', raw);
 
-    // Kiểm tra Prompt Injection trên untrusted chat stream
+    // Check untrusted chat stream for prompt-injection attempts
     const check = detectPromptInjection(raw);
     if (check.isSuspicious) {
       appendMsg(
@@ -51,7 +51,7 @@ export function ChatCopilot({
     if (lower.includes('draft') || lower.includes('appeal')) {
       const player = lower.includes('tanvuu') ? 'TanVuu' : 'Himass';
       const caseCode = player === 'TanVuu' ? 'EVD-TVU-002' : 'EVD-HIM-001';
-      // Giả lập client.requestUserInteraction() của W3C WebMCP
+      // Emulate W3C WebMCP client.requestUserInteraction()
       const mockClient = { requestUserInteraction: (fn) => fn() };
       const res = await onDraftAppeal(
         {
