@@ -15,6 +15,7 @@ export function ReelCard({ reel, onEndorse, endorsingId }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          videoEl.muted = true;
           const playPromise = videoEl.play();
           if (playPromise !== undefined) {
             playPromise
@@ -63,7 +64,7 @@ export function ReelCard({ reel, onEndorse, endorsingId }) {
         muted={isMuted}
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
       />
 
       <RecoilTelemetryHUD reel={reel} />

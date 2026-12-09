@@ -11,9 +11,10 @@ async function seed() {
   await AppealSignature.syncIndexes();
 
   for (const item of SEED_REELS) {
+    const { endorseCount, ...metadata } = item;
     await Reel.findOneAndUpdate(
       { caseCode: item.caseCode },
-      { $setOnInsert: item },
+      { $set: metadata, $setOnInsert: { endorseCount } },
       { upsert: true, new: true }
     );
   }

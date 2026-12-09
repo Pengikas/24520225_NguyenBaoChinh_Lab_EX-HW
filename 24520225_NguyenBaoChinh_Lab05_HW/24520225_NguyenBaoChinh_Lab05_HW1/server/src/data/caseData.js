@@ -43,8 +43,7 @@ export const SEED_REELS = [
     team: 'CERBERUS Esports',
     tournamentStage: 'PGS Grand Finals',
     matchDate: '2026-09-18',
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+    videoUrl: '/videos/evd-him-001.mp4',
     telemetry: {
       fps: 60,
       verticalRecoilDeg: 1.42,
@@ -64,8 +63,7 @@ export const SEED_REELS = [
     team: 'The Expendables',
     tournamentStage: 'PGS Group Stage',
     matchDate: '2026-09-15',
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+    videoUrl: '/videos/evd-tvu-002.mp4',
     telemetry: {
       fps: 60,
       verticalRecoilDeg: 1.18,
@@ -85,8 +83,7 @@ export const SEED_REELS = [
     team: 'Team Vietnam',
     tournamentStage: 'PUBG Nations Cup',
     matchDate: '2026-09-10',
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+    videoUrl: '/videos/evd-him-003.mp4',
     telemetry: {
       fps: 60,
       verticalRecoilDeg: 1.55,
@@ -106,8 +103,7 @@ export const SEED_REELS = [
     team: 'The Expendables',
     tournamentStage: 'Handcam Audit Lab',
     matchDate: '2026-09-25',
-    videoUrl:
-      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
+    videoUrl: '/videos/evd-tvu-004.mp4',
     telemetry: {
       fps: 60,
       verticalRecoilDeg: 1.29,
