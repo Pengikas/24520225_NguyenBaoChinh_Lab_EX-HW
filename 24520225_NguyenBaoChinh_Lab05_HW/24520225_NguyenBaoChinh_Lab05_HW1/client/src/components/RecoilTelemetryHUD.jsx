@@ -1,5 +1,7 @@
 export function RecoilTelemetryHUD({ reel }) {
   const { telemetry } = reel;
+  const badgeState =
+    telemetry.fps >= 59.4 ? 'NOMINAL' : telemetry.fps >= 55 ? 'MARGINAL' : 'DESYNC';
   const marqueeText = [
     `CASE ${reel.caseCode}`,
     `PLAYER: ${reel.playerTag} (${reel.team})`,
@@ -14,6 +16,12 @@ export function RecoilTelemetryHUD({ reel }) {
   return (
     <section className="telemetry-hud" aria-label={`Recoil telemetry for ${reel.title}`}>
       <div className="hud-badges">
+        <span
+          className={`badge badge-status badge-status-${badgeState.toLowerCase()}`}
+          aria-label={`Telemetry sync status: ${badgeState}`}
+        >
+          {badgeState}
+        </span>
         <span className="badge">{reel.playerTag}</span>
         <span className="badge badge-stage">{reel.tournamentStage}</span>
         <span className="badge">{reel.matchDate}</span>

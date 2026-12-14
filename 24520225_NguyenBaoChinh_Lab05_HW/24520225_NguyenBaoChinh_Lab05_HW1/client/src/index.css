@@ -116,6 +116,25 @@ button:focus-visible {
   background: rgba(56, 189, 248, 0.16); color: #e0f2fe; border: 1px solid rgba(56, 189, 248, 0.4);
 }
 .badge-stage { background: rgba(129, 140, 248, 0.2); border-color: rgba(129, 140, 248, 0.5); }
+.badge-status {
+  font-family: ui-monospace, Menlo, monospace;
+  letter-spacing: 0.04em;
+}
+.badge-status-nominal {
+  background: #065f46;
+  color: #ecfdf5;
+  border-color: var(--emerald);
+}
+.badge-status-marginal {
+  background: #78350f;
+  color: #fef3c7;
+  border-color: var(--amber);
+}
+.badge-status-desync {
+  background: #7f1d1d;
+  color: #fee2e2;
+  border-color: #f87171;
+}
 
 .reel-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.35rem; }
 .reel-summary { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.7rem; line-height: 1.4; }

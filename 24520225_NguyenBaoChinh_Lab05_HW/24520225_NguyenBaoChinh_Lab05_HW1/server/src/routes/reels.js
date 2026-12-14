@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import express from 'express';
 import mongoose from 'mongoose';
 import { Reel } from '../models/Reel.js';
@@ -5,6 +6,12 @@ import { AppealSignature } from '../models/AppealSignature.js';
 import { CASE_TIMELINE } from '../data/caseData.js';
 
 export const reelsRouter = express.Router();
+
+function createVoterFingerprint(rawVoterHash, req) {
+  const trimmed = typeof rawVoterHash === 'string' ? rawVoterHash.trim() : '';
+  const source = trimmed || `${req.ip || 'unknown'}|${req.get('user-agent') || 'unknown'}`;
+  return crypto.createHash('sha256').update(source).digest('hex');
+}
 
 // GET /api/v2/reels
 reelsRouter.get('/reels', async (req, res) => {
@@ -16,8 +23,11 @@ reelsRouter.get('/reels', async (req, res) => {
   const reels = await Reel.find(filter).sort({ createdAt: 1 }).lean();
 
   let endorsedSet = new Set();
-  if (voterHash && typeof voterHash === 'string') {
-    const sigs = await AppealSignature.find({ voterHash })
+  if (voterHash && typeof voterHash === 'string' && voterHash.trim().length > 0) {
+    const voterFingerprint = createVoterFingerprint(voterHash, req);
+    const sigs = await AppealSignature.find({
+      voterHash: { $in: [voterHash.trim(), voterFingerprint] },
+    })
       .select('reelId')
       .lean();
     endorsedSet = new Set(sigs.map((s) => String(s.reelId)));
@@ -65,8 +75,10 @@ reelsRouter.patch('/reels/:id/endorse', async (req, res) => {
     });
   }
 
+  const voterFingerprint = createVoterFingerprint(voterHash, req);
+
   // 1. Insert chữ ký trước — compound unique index { reelId, voterHash } sẽ ném E11000 nếu đã ký
-  await AppealSignature.create({ reelId: id, voterHash: voterHash.trim() });
+  await AppealSignature.create({ reelId: id, voterHash: voterFingerprint });
 
   // 2. Atomic $inc tăng endorseCount lên 1
   const updatedReel = await Reel.findByIdAndUpdate(
@@ -77,6 +89,7 @@ reelsRouter.patch('/reels/:id/endorse', async (req, res) => {
 
   return res.status(200).json({
     endorsed: true,
+    voterFingerprint,
     reel: { ...updatedReel, endorsedByMe: true },
   });
 });
