@@ -6,7 +6,13 @@
 - compareBanTimeline [readOnlyHint: true]: Compares official Sept 23, 2026 server ban log timestamps against 60fps handcam POV proof.
 - draftCommunityAppeal [readOnlyHint: false]: Mutating tool requiring strict Zod inputSchema validation AND explicit Human-in-the-Loop approval via client.requestUserInteraction().
 
+# Verified Endpoints:
+- GET /api/v2/reels — Fetch paginated reels collection with verified telemetry
+- GET /api/v2/reels/:id/telemetry — Sub-second recoil tracking data (angle, desync, frame delta)
+
 ## Safety & Governance Policy
 - Zero silent mutations: All write actions require interactive human confirmation.
+- Mutation Restriction: All mutation tools require explicit client user consent via `client.requestUserInteraction()` prior to staging/committing.
+- Read Autonomous: Read-only tools execute autonomously within rate limits (`100 req/min`).
 - Prompt-injection defense: Untrusted chat streams are delimited and sanitized before tool execution.
 - Reference: UIT S3T Lab 5 — Part 2, Slide 31.
