@@ -1,16 +1,16 @@
 import { z } from 'zod';
 
 export const signInSchema = z.object({
-  email: z.string().trim().email('Email không hợp lệ'),
-  password: z.string().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
+  email: z.string().trim().email('Invalid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
 export const signUpSchema = signInSchema.extend({
   username: z
     .string()
     .trim()
-    .min(3, 'Username phải có ít nhất 3 ký tự')
-    .max(30, 'Username tối đa 30 ký tự'),
+    .min(3, 'Username must be at least 3 characters')
+    .max(30, 'Username must be at most 30 characters'),
 });
 
 export type SignInPayload = z.infer<typeof signInSchema>;

@@ -14,7 +14,7 @@ export function usePostsFeed() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Delta-State merge với _id deduplication
+  // Delta-State merge with _id deduplication
   const mergeDeltaPost = useCallback((incomingPost: Post) => {
     setPosts((prevPosts) => {
       const alreadyExists = prevPosts.some((p) => p._id === incomingPost._id);
@@ -25,7 +25,7 @@ export function usePostsFeed() {
     });
   }, []);
 
-  // 1. Fetch danh sách /posts ban đầu 1 lần duy nhất
+  // 1. Fetch initial /posts list once on mount
   useEffect(() => {
     const controller = new AbortController();
 
@@ -49,7 +49,7 @@ export function usePostsFeed() {
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
-        setError(err instanceof Error ? err.message : 'Không thể tải danh sách bài viết');
+        setError(err instanceof Error ? err.message : 'Failed to load posts');
       } finally {
         setLoading(false);
       }
@@ -62,7 +62,7 @@ export function usePostsFeed() {
     };
   }, []);
 
-  // 2. Real-time Delta-State Sync qua Pusher + Clean Resource Teardown
+  // 2. Real-time Delta-State Sync via Pusher + Clean Resource Teardown
   useEffect(() => {
     if (!PUSHER_KEY) return;
 

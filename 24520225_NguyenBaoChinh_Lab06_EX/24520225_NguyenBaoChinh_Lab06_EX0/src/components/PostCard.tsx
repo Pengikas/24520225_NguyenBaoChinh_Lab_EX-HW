@@ -30,7 +30,7 @@ export function PostCard({ post }: PostCardProps) {
         />
       )}
 
-      {/* Thay <div className='post__option'> bằng semantic accessible <button> */}
+      {/* Replace <div className='post__option'> with semantic accessible <button> */}
       <div className="post__options">
         <button
           type="button"

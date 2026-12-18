@@ -53,7 +53,7 @@ export function AuthModal({
     if (mode === 'signup') {
       const parsed = signUpSchema.safeParse({ username, email, password });
       if (!parsed.success) {
-        setErrorMessage(parsed.error.issues[0]?.message ?? 'Dữ liệu đăng ký không hợp lệ');
+        setErrorMessage(parsed.error.issues[0]?.message ?? 'Invalid sign-up data');
         return;
       }
 
@@ -65,7 +65,7 @@ export function AuthModal({
         setPassword('');
         onClose();
       } catch (err) {
-        setErrorMessage(err instanceof Error ? err.message : 'Đăng ký thất bại');
+        setErrorMessage(err instanceof Error ? err.message : 'Sign-up failed');
       } finally {
         setSubmitting(false);
       }
@@ -74,7 +74,7 @@ export function AuthModal({
 
     const parsed = signInSchema.safeParse({ email, password });
     if (!parsed.success) {
-      setErrorMessage(parsed.error.issues[0]?.message ?? 'Dữ liệu đăng nhập không hợp lệ');
+      setErrorMessage(parsed.error.issues[0]?.message ?? 'Invalid sign-in data');
       return;
     }
 
@@ -85,7 +85,7 @@ export function AuthModal({
       setPassword('');
       onClose();
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Đăng nhập thất bại');
+      setErrorMessage(err instanceof Error ? err.message : 'Sign-in failed');
     } finally {
       setSubmitting(false);
     }

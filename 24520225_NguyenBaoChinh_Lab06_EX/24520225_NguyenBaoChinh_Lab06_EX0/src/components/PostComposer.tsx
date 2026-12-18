@@ -27,7 +27,7 @@ export function PostComposer({ username, onPostCreated }: PostComposerProps) {
     setError(null);
 
     if (!caption.trim() && !imageFile) {
-      setError('Vui lòng nhập nội dung hoặc chọn ảnh.');
+      setError('Please enter a caption or select an image.');
       return;
     }
 
@@ -36,7 +36,7 @@ export function PostComposer({ username, onPostCreated }: PostComposerProps) {
 
       let uploadedImageUrl: string | undefined;
 
-      // 1. Upload ảnh bằng Native Browser FormData (KHÔNG set Content-Type thủ công!)
+      // 1. Upload image using Native Browser FormData (do NOT manually set Content-Type!)
       if (imageFile) {
         const imgFormData = new FormData();
         imgFormData.append('file', imageFile, imageFile.name);
@@ -47,7 +47,7 @@ export function PostComposer({ username, onPostCreated }: PostComposerProps) {
         });
 
         if (!uploadResponse.ok) {
-          throw new Error(`Upload ảnh thất bại (HTTP ${uploadResponse.status})`);
+          throw new Error(`Image upload failed (HTTP ${uploadResponse.status})`);
         }
 
         const uploadResult = (await uploadResponse.json()) as {
@@ -61,7 +61,7 @@ export function PostComposer({ username, onPostCreated }: PostComposerProps) {
             : undefined);
       }
 
-      // 2. Tạo payload postData (ĐÃ SỬA lỗi typo ReferenceError: postDat)
+      // 2. Build postData payload (FIXED typo ReferenceError: postDat)
       const postData = {
         user: username,
         caption: caption.trim(),
@@ -78,7 +78,7 @@ export function PostComposer({ username, onPostCreated }: PostComposerProps) {
       });
 
       if (!createResponse.ok) {
-        throw new Error(`Đăng bài thất bại (HTTP ${createResponse.status})`);
+        throw new Error(`Failed to create post (HTTP ${createResponse.status})`);
       }
 
       const rawCreated: unknown = await createResponse.json();
@@ -90,7 +90,7 @@ export function PostComposer({ username, onPostCreated }: PostComposerProps) {
       setCaption('');
       setImageFile(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Có lỗi xảy ra khi đăng bài');
+      setError(err instanceof Error ? err.message : 'An error occurred while creating the post');
     } finally {
       setSubmitting(false);
     }

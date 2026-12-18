@@ -13,7 +13,7 @@ export function useAuth() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // FIX Keystroke Auth Storm: KHÔNG truyền [user, username] vào dependency array!
+  // FIX Keystroke Auth Storm: Do NOT pass [user, username] into the dependency array!
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
       if (authUser) {
