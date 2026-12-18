@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "web-dev-audit": {
+      "command": "npx",
+      "args": ["tsx", "src/mcp/stdio.ts"]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest", "--headless"]
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest", "--headless"]
+    }
+  }
+}
