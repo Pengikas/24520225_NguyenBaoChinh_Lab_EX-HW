@@ -1,0 +1,40 @@
+name: Verification CI Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-gates:
+    name: 4-Gate Automated Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: "Gate 1: Static Type Checking (tsc --noEmit)"
+        run: npm run typecheck
+
+      - name: "Gate 2: Linting & Security Boundaries (ESLint)"
+        run: npm run lint
+
+      - name: "Gate 3: Vitest Unit Suite (Bug-Reproduction Tests)"
+        run: npm run test:unit
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: "Gate 4: Playwright E2E Suite (Headless Core Flows)"
+        run: npm run test:e2e
