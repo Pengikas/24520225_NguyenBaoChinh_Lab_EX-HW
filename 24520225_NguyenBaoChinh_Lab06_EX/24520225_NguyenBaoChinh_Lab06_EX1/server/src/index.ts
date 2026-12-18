@@ -15,7 +15,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use('/api/v2/media', mediaRouter);
 app.use('/api/v2/posts', postsRouter);
 
-// Express 5 tự động forward rejected promise vào error middleware này
+// Express 5 automatically forwards rejected promises to this error middleware
 app.use(globalErrorHandler);
 
 async function bootstrap(): Promise<void> {

@@ -18,7 +18,7 @@ const signRequestSchema = z.object({
   byteSize: z.number().int().positive().max(MAX_MEDIA_FILE_SIZE),
 });
 
-// Bước 1 của Direct-Upload: Cấp Presigned PUT URL ngắn hạn (<= 300s)
+// Direct-Upload Step 1: Issue a short-lived Presigned PUT URL (<= 300s)
 mediaRouter.post(
   '/sign',
   requireFirebaseAuth,
@@ -42,7 +42,7 @@ mediaRouter.post(
   }
 );
 
-// Endpoint proxy avatar nhỏ trên RAM qua Multer >= 2.3.0 + Magic Bytes
+// Small avatar in-memory proxy endpoint using Multer >= 2.3.0 + Magic Bytes
 mediaRouter.post(
   '/avatar',
   requireFirebaseAuth,

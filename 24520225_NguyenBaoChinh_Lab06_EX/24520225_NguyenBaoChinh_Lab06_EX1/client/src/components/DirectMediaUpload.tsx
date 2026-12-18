@@ -24,12 +24,12 @@ export function DirectMediaUpload({ onPostCreated }: DirectMediaUploadProps) {
     const file = e.target.files?.[0] ?? null;
     if (file) {
       if (!ALLOWED_MIMES.has(file.type)) {
-        setError('Chỉ hỗ trợ định dạng JPEG, PNG hoặc WebP.');
+        setError('Only JPEG, PNG, or WebP formats are supported.');
         setSelectedFile(null);
         return;
       }
       if (file.size > MAX_FILE_BYTES) {
-        setError('Dung lượng ảnh tối đa là 5MB.');
+        setError('Maximum image size is 5MB.');
         setSelectedFile(null);
         return;
       }
@@ -43,13 +43,13 @@ export function DirectMediaUpload({ onPostCreated }: DirectMediaUploadProps) {
     setError(null);
 
     if (!caption.trim()) {
-      setError('Vui lòng nhập caption.');
+      setError('Please enter a caption.');
       return;
     }
 
     const currentUser = auth.currentUser;
     if (!currentUser) {
-      setError('Bạn cần đăng nhập Firebase trước khi upload.');
+      setError('You must sign in with Firebase before uploading.');
       return;
     }
 
@@ -59,7 +59,7 @@ export function DirectMediaUpload({ onPostCreated }: DirectMediaUploadProps) {
       let mediaUrl: string | undefined;
 
       if (selectedFile) {
-        // BƯỚC 1: Pre-Signed Request (xin URL ký ngắn hạn từ Express 5)
+        // STEP 1: Pre-Signed Request (request short-lived signed URL from Express 5)
         setStatus('1/3: Requesting presigned upload URL...');
         const signRes = await fetch(`${API_BASE_URL}/api/v2/media/sign`, {
           method: 'POST',
@@ -82,7 +82,7 @@ export function DirectMediaUpload({ onPostCreated }: DirectMediaUploadProps) {
           mediaUrl: string;
         };
 
-        // BƯỚC 2: Direct Binary Transport (PUT binary trực tiếp lên R2/S3)
+        // STEP 2: Direct Binary Transport (PUT binary directly to R2/S3)
         setStatus('2/3: Uploading binary directly to object storage...');
         const putRes = await fetch(signed.uploadUrl, {
           method: 'PUT',
@@ -99,7 +99,7 @@ export function DirectMediaUpload({ onPostCreated }: DirectMediaUploadProps) {
         mediaUrl = signed.mediaUrl;
       }
 
-      // BƯỚC 3: Lightweight Metadata Persistence (chỉ gửi JSON nhẹ vào MongoDB)
+      // STEP 3: Lightweight Metadata Persistence (send lightweight JSON only to MongoDB)
       setStatus('3/3: Persisting post metadata...');
       const createRes = await fetch(`${API_BASE_URL}/api/v2/posts`, {
         method: 'POST',
@@ -127,7 +127,7 @@ export function DirectMediaUpload({ onPostCreated }: DirectMediaUploadProps) {
       setSelectedFile(null);
       setStatus('Uploaded successfully!');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload thất bại');
+      setError(err instanceof Error ? err.message : 'Upload failed');
       setStatus('');
     } finally {
       setSubmitting(false);

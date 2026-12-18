@@ -24,7 +24,7 @@ const postSchema = new Schema(
   }
 );
 
-// Compound database index tối ưu hóa truy vấn .sort({ createdAt: -1 })
+// Compound database index optimizing .sort({ createdAt: -1 }) queries
 postSchema.index({ authorUid: 1, createdAt: -1 });
 postSchema.index({ createdAt: -1 });
 

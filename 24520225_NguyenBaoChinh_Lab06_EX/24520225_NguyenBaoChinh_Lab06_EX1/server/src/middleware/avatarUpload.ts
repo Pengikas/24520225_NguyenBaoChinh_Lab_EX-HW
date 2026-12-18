@@ -11,7 +11,7 @@ export const avatarMemoryUpload = multer({
 });
 
 /**
- * Xác thực binary magic bytes để chống file thực thi (.exe/sh/js) giả mạo đuôi ảnh:
+ * Validate binary magic bytes to block executables (.exe/.sh/.js) disguised with image extensions:
  * - JPEG: FF D8 FF
  * - PNG : 89 50 4E 47 0D 0A 1A 0A
  * - WebP: 52 49 46 46 ("RIFF") ... 57 45 42 50 ("WEBP")

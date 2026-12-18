@@ -19,7 +19,7 @@ postsRouter.get('/', async (_req: Request, res: Response) => {
   res.status(200).json(posts);
 });
 
-// Bước 3 của Direct-Upload: Lightweight Metadata Persistence
+// Direct-Upload Step 3: Lightweight Metadata Persistence
 postsRouter.post(
   '/',
   requireFirebaseAuth,
