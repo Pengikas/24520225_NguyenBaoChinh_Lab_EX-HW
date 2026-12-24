@@ -1,5 +1,11 @@
 import * as Sentry from '@sentry/react';
 import { onCLS, onINP, onLCP, type Metric } from 'web-vitals';
+import {
+  initObservability,
+  trackCoreWebVitals,
+  captureProductionException,
+  TRACE_PROPAGATION_TARGETS,
+} from '../lib/observability';
 
 export interface VitalReading {
   name: 'LCP' | 'INP' | 'CLS';
@@ -40,22 +46,7 @@ export function initSentryRum(): void {
   if (sentryInitialized) return;
   sentryInitialized = true;
 
-  const dsn = (import.meta.env.VITE_SENTRY_DSN as string | undefined)?.trim() || undefined;
-  const environment =
-    (import.meta.env.VITE_SENTRY_ENVIRONMENT as string | undefined) || 'development';
-  const release =
-    (import.meta.env.VITE_APP_RELEASE as string | undefined) || 'mandan-fc-tracker@1.0.0';
-  const tracesSampleRate = Number(
-    (import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE as string | undefined) ?? '1.0'
-  );
-
-  Sentry.init({
-    dsn,
-    environment,
-    release,
-    integrations: [Sentry.browserTracingIntegration()],
-    tracesSampleRate,
-  });
+  initObservability();
 
   const handleVital = (metric: Metric) => {
     const name = metric.name as 'LCP' | 'INP' | 'CLS';
@@ -67,7 +58,7 @@ export function initSentryRum(): void {
     };
 
     latestVitals.set(name, reading);
-    Sentry.setMeasurement(name.toLowerCase(), reading.value, name === 'CLS' ? '' : 'millisecond');
+    trackCoreWebVitals({ name, value: reading.value });
     Sentry.addBreadcrumb({
       category: 'web-vital',
       message: `${name}=${reading.value} (${reading.rating})`,
@@ -126,3 +117,5 @@ export function subscribeTraces(listener: TraceListener): () => void {
 export function getInitialTraces(): RumTraceEvent[] {
   return traceHistory.slice();
 }
+
+export { captureProductionException, TRACE_PROPAGATION_TARGETS };
