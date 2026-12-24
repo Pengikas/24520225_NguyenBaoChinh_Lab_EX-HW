@@ -1,0 +1,97 @@
+=== 1. Full Local CI Pipeline (tsc + ESLint + Vitest + Vite Build + Playwright E2E) ===
+
+> man-dan-fc-streak-tracker@1.0.0 ci:local
+> npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run test:e2e
+
+
+> man-dan-fc-streak-tracker@1.0.0 typecheck
+> tsc --noEmit
+
+
+> man-dan-fc-streak-tracker@1.0.0 lint
+> eslint .
+
+
+> man-dan-fc-streak-tracker@1.0.0 test:unit
+> vitest run
+
+
+ RUN  v3.2.7 /Users/chinh/UIT lecture/WebApplicationDevelopment/Lab/Lab06/Homework/24520225_NguyenBaoChinh_Lab06_HW3
+
+ ✓ src/domain/streakEngine.test.ts (9 tests) 55ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  17:56:22
+   Duration  1.59s (transform 178ms, setup 0ms, collect 304ms, tests 55ms, environment 1ms, prepare 221ms)
+
+
+> man-dan-fc-streak-tracker@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1862 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.66 kB │ gzip:   0.41 kB
+dist/assets/index-DmiCegh5.css    3.49 kB │ gzip:   1.21 kB
+dist/assets/index-lRgb4khl.js   438.28 kB │ gzip: 135.89 kB
+✓ built in 9.87s
+
+> man-dan-fc-streak-tracker@1.0.0 test:e2e
+> playwright test
+
+
+Running 2 tests using 2 workers
+
+  ✓  2 [chromium] › e2e/streak-tracker.spec.ts:4:3 › Man Dan FC Streak Tracker — End-to-End Verification › renders initial 6-match losing streak, 2nd-from-bottom delta, and updates live (4.2s)
+  ✓  1 [chromium] › e2e/streak-tracker.spec.ts:20:3 › Man Dan FC Streak Tracker — End-to-End Verification › triggers Sentry RUM matchday traffic spike span and publishes Zod-validated fan story (4.5s)
+
+  2 passed (10.8s)
+
+=== 2. Local Git Commit History ===
+491bbda docs: add 6 strictly unique 1-to-1 evidence screenshots for Homework 3
+ evidence/01_man_dan_fc_dashboard_tracker.png          | Bin 0 -> 518525 bytes
+ evidence/02_ci_pipeline_vitest_eslint_playwright.png  | Bin 0 -> 395664 bytes
+ evidence/03_sentry_rum_web_vitals_spike.png           | Bin 0 -> 136750 bytes
+ evidence/04_lighthouse_wcag_95_plus.png               | Bin 0 -> 234655 bytes
+ evidence/05_portfolio_readme_and_ai_failure_audit.png | Bin 0 -> 697631 bytes
+ evidence/06_code_contract_live_url_and_git_log.png    | Bin 0 -> 496230 bytes
+ 6 files changed, 0 insertions(+), 0 deletions(-)
+dd57720 ci(qa): add Playwright E2E suite, GitHub Actions CI workflow, architecture README, and AI_FAILURE_AUDIT.md
+ .github/workflows/ci.yml   |   43 +
+ AI_FAILURE_AUDIT.md        |   36 +
+ README.md                  |   29 +
+ e2e/streak-tracker.spec.ts |   35 +
+ package-lock.json          | 3959 ++++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 4102 insertions(+)
+d622aa6 feat(ui): build Man Dan FC crisis dashboard, 2nd-from-bottom table, fan reaction stories, and telemetry HUD
+ src/App.tsx                           | 144 ++++++++++++++++++++++++++++++++++
+ src/components/FanReactionStories.tsx | 143 +++++++++++++++++++++++++++++++++
+ src/components/StandingsTable.tsx     |  75 ++++++++++++++++++
+ src/components/StreakHero.tsx         | 104 ++++++++++++++++++++++++
+ src/components/TelemetryPanel.tsx     | 118 ++++++++++++++++++++++++++++
+ src/index.css                         |  98 +++++++++++++++++++++++
+ src/main.tsx                          |  29 +++++++
+ 7 files changed, 711 insertions(+)
+0a482fd feat(observability): instrument @sentry/react browserTracingIntegration and Core Web Vitals (LCP, INP, CLS)
+ src/observability/sentryRum.ts | 128 +++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 128 insertions(+)
+1ccd9d9 feat(domain): implement Man Dan FC streak engine, relegation delta calculator, and Vitest edge regression tests
+ src/domain/seedData.ts          |  54 +++++++++++
+ src/domain/streakEngine.test.ts | 100 +++++++++++++++++++
+ src/domain/streakEngine.ts      | 208 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 362 insertions(+)
+ec91eec chore: initialize HW3 React 19 TS strict project, ESLint, Vitest, Playwright, and .env.example
+ .env.example         |  8 ++++++++
+ .gitignore           |  9 +++++++++
+ eslint.config.js     | 23 +++++++++++++++++++++++
+ index.html           | 16 ++++++++++++++++
+ package.json         | 40 ++++++++++++++++++++++++++++++++++++++++
+ playwright.config.ts | 25 +++++++++++++++++++++++++
+ src/vite-env.d.ts    |  1 +
+ tsconfig.json        | 21 +++++++++++++++++++++
+ vite.config.ts       | 10 ++++++++++
+ vitest.config.ts     |  9 +++++++++
+ 10 files changed, 162 insertions(+)
