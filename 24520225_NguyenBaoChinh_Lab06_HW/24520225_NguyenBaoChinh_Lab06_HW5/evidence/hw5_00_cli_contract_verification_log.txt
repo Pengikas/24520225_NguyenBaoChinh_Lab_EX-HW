@@ -1,0 +1,35 @@
+=== 1. TypeScript Strict Typecheck ===
+
+> webdev-mcp-qa-agent@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+=== 2. HW5 Code Contract Local Git Commits ===
+3543308 docs(hw5): update AI_FAILURE_AUDIT.md with MCP v2 migration and UI clipping audit findings
+ AI_FAILURE_AUDIT.md | 110 ++++++++++++++++++++++++++++------------------------
+ 1 file changed, 59 insertions(+), 51 deletions(-)
+a2c40ba docs(hw5): update project-rules.md for registerTool, readOnlyHint, and HW5 evidence standards
+ project-rules.md | 37 ++++++++++++++++++++++++++-----------
+ 1 file changed, 26 insertions(+), 11 deletions(-)
+ca878d9 docs(hw5): update PROJECT_STRUCTURE.md for MCP v2 Code Contract
+ PROJECT_STRUCTURE.md | 137 +++++++++++++++++++++++++++++----------------------
+ 1 file changed, 79 insertions(+), 58 deletions(-)
+ff0b210 docs(hw5): add 4 strictly unique 1-to-1 MCP v2 Code Contract evidence screenshots
+ evidence/hw5_01_tool1_scan_env_secrets_readonly.png    | Bin 0 -> 190263 bytes
+ .../hw5_02_tool2_audit_wcag_structured_content.png     | Bin 0 -> 331394 bytes
+ evidence/hw5_03_tool3_propose_a11y_patch_blocked.png   | Bin 0 -> 794209 bytes
+ .../hw5_04_mcp_tools_list_permissions_contract.png     | Bin 0 -> 258399 bytes
+ 4 files changed, 0 insertions(+), 0 deletions(-)
+c43a58e feat(ui): expose 3-Tool Safety & Permission Contract (readOnlyHint) and structuredContent inspector
+ public/index.html     | 15 ++++++++++++---
+ src/mcp/httpServer.ts | 28 +++++++++++++++++++++-------
+ 2 files changed, 33 insertions(+), 10 deletions(-)
+195607c feat(mcp): migrate all 3 tools to server.registerTool with readOnlyHint annotations and structuredContent
+ src/mcp/createServer.ts | 104 ++++++++++++++++++++++++++++++++++--------------
+ 1 file changed, 75 insertions(+), 29 deletions(-)
+84271a7 feat(mcp): add registerWcagTool with server.registerTool, parseA11ySnapshot, structuredContent, and readOnlyHint:true
+ src/tools/auditWcag.ts | 124 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 124 insertions(+)
+4d61ca0 docs: add TASK_DECOMPOSITION.md with phase WBS and requirements traceability matrix
+ TASK_DECOMPOSITION.md | 92 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 92 insertions(+)
