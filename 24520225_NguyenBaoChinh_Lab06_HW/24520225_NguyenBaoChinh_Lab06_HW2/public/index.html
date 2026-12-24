@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HW2: Web-Dev MCP Server & QA Agent Console</title>
+    <style>
+      :root { --bg:#0b1120; --card:#111c33; --alt:#172542; --border:#2a3c60; --text:#f8fafc; --muted:#cbd5e1; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --err:#f87171; }
+      body { margin:0; background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; line-height:1.5; }
+      main { max-width:1040px; margin:0 auto; padding:1.5rem; }
+      .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem; margin-bottom:1.25rem; }
+      .row { display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; }
+      .pill { display:inline-block; padding:0.25rem 0.65rem; border-radius:999px; font-size:0.8rem; font-weight:700; border:1px solid var(--border); background:var(--alt); }
+      .pill--ok { border-color:var(--ok); color:var(--ok); }
+      .pill--warn { border-color:var(--warn); color:var(--warn); }
+      .btn { min-height:40px; padding:0.5rem 1rem; border-radius:8px; border:1px solid var(--border); background:var(--alt); color:var(--text); font-weight:600; cursor:pointer; }
+      .btn--primary { background:#0284c7; border-color:var(--accent); color:#fff; }
+      .btn--approve { background:#059669; border-color:var(--ok); color:#fff; }
+      .btn--reject { background:#991b1b; border-color:var(--err); color:#fff; }
+      input { padding:0.55rem 0.75rem; border-radius:8px; border:1px solid var(--border); background:#081020; color:var(--text); min-width:300px; }
+      pre { background:#081020; border:1px solid var(--border); border-radius:8px; padding:0.9rem; overflow:auto; max-height:360px; font-size:0.83rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h1 style="margin:0; font-size:1.35rem;">HW2: Custom Web-Dev MCP Server & QA Agent</h1>
+            <p style="margin:0.25rem 0 0; color:var(--muted);">MCP 2026-07-28 • Streamable HTTP (<code>127.0.0.1</code> Origin Guard) • <code>ToolLoopAgent</code></p>
+          </div>
+          <div class="row">
+            <span class="pill pill--ok">stopWhen: isStepCount(15)</span>
+            <span class="pill pill--warn">propose_a11y_patch: user-approval</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="card" aria-labelledby="controls-h">
+        <h2 id="controls-h" style="margin-top:0; font-size:1.05rem;">QA Agent Orchestrator Controls</h2>
+        <div class="row" style="margin-bottom:0.8rem;">
+          <label for="route-url">Target Route URL:</label>
+          <input id="route-url" value="http://127.0.0.1:4100/demo/flawed" />
+          <label for="patch-file">Target Source File:</label>
+          <input id="patch-file" value="demo-fixtures/flawed-card.html" />
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn--primary" id="btn-run-agent">Run ToolLoopAgent QA Flow</button>
+          <button type="button" class="btn" id="btn-test-step15">Test stopWhen: isStepCount(15) Bound</button>
+          <button type="button" class="btn" id="btn-scan-only">Run Tool 1: scan_env_secrets</button>
+          <button type="button" class="btn" id="btn-audit-only">Run Tool 2: audit_wcag_route</button>
+        </div>
+      </section>
+
+      <section class="card" id="approval-gate" style="display:none; border-color:var(--warn);" aria-live="polite">
+        <h2 style="margin-top:0; color:var(--warn);">Human-in-the-Loop Approval Gate (<code>propose_a11y_patch</code>)</h2>
+        <p id="approval-meta"></p>
+        <pre id="approval-diff"></pre>
+        <div class="row">
+          <button type="button" class="btn btn--approve" id="btn-approve">Approve & Apply Patch to Disk</button>
+          <button type="button" class="btn btn--reject" id="btn-reject">Reject Patch (Keep File Unmodified)</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="output-h">
+        <h2 id="output-h" style="margin-top:0; font-size:1.05rem;">Live Execution Trace & MCP Tool Output</h2>
+        <pre id="output">Click a button above to run the MCP tools or ToolLoopAgent...</pre>
+      </section>
+    </main>
+
+    <script>
+      const out = document.getElementById('output');
+      const gate = document.getElementById('approval-gate');
+      const gateMeta = document.getElementById('approval-meta');
+      const gateDiff = document.getElementById('approval-diff');
+      let currentProposalId = null;
+
+      async function postJson(url, body) {
+        out.textContent = 'Running ' + url + '...';
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        return res.json();
+      }
+
+      document.getElementById('btn-run-agent').onclick = async () => {
+        const data = await postJson('/api/agent/run', {
+          targetDir: '.',
+          targetUrl: document.getElementById('route-url').value,
+          targetFileToPatch: document.getElementById('patch-file').value,
+        });
+        out.textContent = JSON.stringify(data, null, 2);
+        const step3 = (data.trace || []).find((s) => s.toolName === 'propose_a11y_patch');
+        if (step3 && step3.output && step3.output.status === 'PENDING_USER_APPROVAL') {
+          currentProposalId = step3.output.proposalId;
+          gate.style.display = 'block';
+          gateMeta.textContent = `Proposal ${currentProposalId} for ${step3.output.filePath} — status: PENDING_USER_APPROVAL (applied: false)`;
+          gateDiff.textContent = step3.output.unifiedDiff;
+        }
+      };
+
+      document.getElementById('btn-test-step15').onclick = async () => {
+        gate.style.display = 'none';
+        const data = await postJson('/api/agent/run', {
+          targetDir: '.',
+          targetUrl: document.getElementById('route-url').value,
+          targetFileToPatch: '',
+          simulateInfiniteSteps: true,
+        });
+        out.textContent = JSON.stringify(data, null, 2);
+      };
+
+      document.getElementById('btn-scan-only').onclick = async () => {
+        const data = await postJson('/api/tools/scan-secrets', { targetDir: '.' });
+        out.textContent = JSON.stringify(data, null, 2);
+      };
+
+      document.getElementById('btn-audit-only').onclick = async () => {
+        const data = await postJson('/api/tools/audit-wcag', {
+          url: document.getElementById('route-url').value,
+        });
+        out.textContent = JSON.stringify(data, null, 2);
+      };
+
+      async function resolveDecision(decision) {
+        if (!currentProposalId) return;
+        const resolved = await postJson(`/api/patches/${currentProposalId}/decision`, { decision });
+        out.textContent = JSON.stringify(resolved, null, 2);
+        gateMeta.textContent = `Proposal ${resolved.proposalId} -> ${resolved.status} (applied: ${resolved.applied})`;
+      }
+
+      document.getElementById('btn-approve').onclick = () => resolveDecision('approve');
+      document.getElementById('btn-reject').onclick = () => resolveDecision('reject');
+    </script>
+  </body>
+</html>
