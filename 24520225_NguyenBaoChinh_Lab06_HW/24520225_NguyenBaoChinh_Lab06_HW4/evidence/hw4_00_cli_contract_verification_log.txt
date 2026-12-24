@@ -1,0 +1,55 @@
+=== 1. TypeScript Strict Typecheck (shared + server + client) ===
+
+> justice-for-himass-tan-vuu@1.0.0 typecheck
+> npm --workspace shared run typecheck && npm --workspace server run typecheck && npm --workspace client run typecheck
+
+
+> @justice/shared@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @justice/server@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @justice/client@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+=== 2. Zero Legacy Debt Audit (0 GridFS, 0 *.herokuapp.com) ===
+
+> justice-for-himass-tan-vuu@1.0.0 audit:legacy
+> node scripts/audit-legacy-debt.mjs
+
+✅ Zero Legacy Debt Audit PASSED: 0 GridFS references, 0 *.herokuapp.com endpoints.
+
+=== 3. HW4 Code Contract Local Git Commits ===
+64ca568 docs(hw4): update TASK_DECOMPOSITION.md with HW4 phases and Code Contract traceability matrix
+ TASK_DECOMPOSITION.md | 151 +++++++++++++++++++++++++-------------------------
+ 1 file changed, 75 insertions(+), 76 deletions(-)
+38b935b docs(hw4): update AI_FAILURE_AUDIT.md auditing Homework 4 Code Contract failure modes and residual risks
+ AI_FAILURE_AUDIT.md | 131 +++++++++++++++++++++++++---------------------------
+ 1 file changed, 62 insertions(+), 69 deletions(-)
+2c77350 docs(hw4): update project-rules.md with Homework 4 Code Contract security and WCAG 2.2 AA rules
+ project-rules.md | 101 +++++++++++++++++++++++++++++--------------------------
+ 1 file changed, 54 insertions(+), 47 deletions(-)
+d80a933 docs(hw4): update PROJECT_STRUCTURE.md for Homework 4 Code Contract architecture and symbols
+ PROJECT_STRUCTURE.md | 120 +++++++++++++++++++++++++++++----------------------
+ 1 file changed, 69 insertions(+), 51 deletions(-)
+b18d136 feat(client): integrate POST /sign-cloudinary 3600s TTL probe and EvidencePostCard view
+ client/src/App.tsx    | 82 ++++++++++++++++++++++++++++++++++++++++++++-------
+ client/src/lib/api.ts | 20 +++++++++++++
+ 2 files changed, 92 insertions(+), 10 deletions(-)
+e827625 feat(client): add Post contract type and WCAG 2.2 AA EvidencePostCard component
+ client/src/components/EvidencePostCard.tsx | 41 ++++++++++++++++++++++++++++++
+ client/src/index.css                       | 29 +++++++++++++++++++++
+ client/src/types/post.ts                   |  8 ++++++
+ 3 files changed, 78 insertions(+)
+1fe115d feat(server): add POST /sign-cloudinary with verifyFirebaseToken 401 guard and 3600s TTL
+ server/src/index.ts                 |  3 +++
+ server/src/middleware/auth.ts       |  3 +++
+ server/src/routes/cloudinarySign.ts | 33 +++++++++++++++++++++++++++++++++
+ 3 files changed, 39 insertions(+)
+49c4222 docs: add TASK_DECOMPOSITION.md with phase WBS and requirements traceability matrix
+ TASK_DECOMPOSITION.md | 92 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 92 insertions(+)
