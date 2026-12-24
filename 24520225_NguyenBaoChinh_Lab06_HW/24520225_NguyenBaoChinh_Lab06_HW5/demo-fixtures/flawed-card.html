@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Flawed Accessibility Fixture</title>
+    <style>
+      body { background: #ffffff; color: #b8b8b8; font-family: sans-serif; padding: 2rem; }
+      .fake-btn { display: inline-block; padding: 8px 14px; background: #e2e8f0; color: #94a3b8; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='120'%3E%3Crect width='320' height='120' fill='%231e293b'/%3E%3C/svg%3E" />
+      <p>Low contrast description text failing WCAG 2.2 AA 4.5:1 ratio.</p>
+      <input type="text" placeholder="Enter note without label" />
+      <div class="fake-btn" onclick="this.textContent='Supported'">Support</div>
+      <button type="button" class="icon-only">♥</button>
+    </div>
+  </body>
+</html>
