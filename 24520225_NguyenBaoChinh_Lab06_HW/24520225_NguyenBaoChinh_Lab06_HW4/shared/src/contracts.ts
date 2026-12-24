@@ -181,6 +181,13 @@ export const StoryDTOSchema = z.object({
 
 export type StoryDTO = z.infer<typeof StoryDTOSchema>;
 
+export const AuthFormSchema = z.object({
+  email: z.string().trim().email('Please enter a valid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+});
+
+export type AuthFormInput = z.infer<typeof AuthFormSchema>;
+
 export const DevSignInSchema = z.object({
   displayName: z
     .string()
