@@ -1,0 +1,81 @@
+=== 1. Full-Stack CI Quality Pipeline (tsc + ESLint + Vitest + Vite Build + Playwright E2E) ===
+
+> man-dan-fc-streak-tracker@1.0.0 ci:local
+> npm run typecheck && npm run lint && npm run test && npm run build && npx playwright test
+
+
+> man-dan-fc-streak-tracker@1.0.0 typecheck
+> tsc --noEmit
+
+
+> man-dan-fc-streak-tracker@1.0.0 lint
+> eslint .
+
+
+> man-dan-fc-streak-tracker@1.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/chinh/UIT lecture/WebApplicationDevelopment/Lab/Lab06/Homework/24520225_NguyenBaoChinh_Lab06_HW6
+
+ ✓ src/lib/observability.test.ts (3 tests) 27ms
+ ✓ src/domain/streakEngine.test.ts (9 tests) 40ms
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  19:21:13
+   Duration  1.55s (transform 493ms, setup 0ms, collect 702ms, tests 67ms, environment 1ms, prepare 431ms)
+
+
+> man-dan-fc-streak-tracker@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1863 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.66 kB │ gzip:   0.41 kB
+dist/assets/index-DmiCegh5.css    3.49 kB │ gzip:   1.21 kB
+dist/assets/index-C_Q7Bw8c.js   439.80 kB │ gzip: 136.31 kB
+✓ built in 15.07s
+
+Running 3 tests using 2 workers
+
+  ✓  2 [chromium] › e2e/streak-tracker.spec.ts:4:3 › Man Dan FC Streak Tracker — End-to-End Verification › renders initial 6-match losing streak, 2nd-from-bottom delta, and updates live (4.4s)
+  ✓  1 [chromium] › e2e/streak-tracker.spec.ts:20:3 › Man Dan FC Streak Tracker — End-to-End Verification › triggers Sentry RUM matchday traffic spike span and publishes Zod-validated fan story (4.7s)
+  ✓  3 [chromium] › e2e/streak-tracker.spec.ts:36:3 › Man Dan FC Streak Tracker — End-to-End Verification › resets losing streak on draw and captures handled exception in Sentry telemetry HUD (3.3s)
+
+  3 passed (16.4s)
+
+=== 2. HW6 Code Contract Local Git Commits ===
+39fbfc1 docs(hw6): update TASK_DECOMPOSITION.md with HW6 phases, commit hashes, and 3-gate traceability matrix
+ TASK_DECOMPOSITION.md | 143 ++++++++++++++++++++++++++++----------------------
+ 1 file changed, 79 insertions(+), 64 deletions(-)
+a60ba6f docs(hw6): update AI_FAILURE_AUDIT.md with HW6 Vitest ESM spy fix and Lighthouse audit findings
+ AI_FAILURE_AUDIT.md | 133 ++++++++++++++++++++++++++++++----------------------
+ 1 file changed, 78 insertions(+), 55 deletions(-)
+e21b140 docs(hw6): update project-rules.md for Homework 6 code contract, Vitest ESM mocking, and CI gates
+ project-rules.md | 51 ++++++++++++++++++++++++++++++++-------------------
+ 1 file changed, 32 insertions(+), 19 deletions(-)
+927188b docs(hw6): update PROJECT_STRUCTURE.md for Homework 6 observability, CI pipeline, and evidence
+ PROJECT_STRUCTURE.md | 216 +++++++++++++++++++++++++++++----------------------
+ 1 file changed, 121 insertions(+), 95 deletions(-)
+3176182 docs(hw6): add 3 strictly unique 1-to-1 CI and Sentry Observability evidence screenshots
+ evidence/hw6_01_fullstack_ci_quality_pipeline.png      | Bin 0 -> 673912 bytes
+ .../hw6_02_sentry_error_and_web_vitals_monitoring.png  | Bin 0 -> 239673 bytes
+ .../hw6_03_wcag_lighthouse_and_e2e_streak_edge.png     | Bin 0 -> 816211 bytes
+ 3 files changed, 0 insertions(+), 0 deletions(-)
+a8e632f ci(hw6): align Full-Stack CI Quality Pipeline workflow and add streak-edge + Sentry E2E assertions
+ .github/workflows/ci.yml   | 48 +++++++++++++++-------------------------------
+ e2e/streak-tracker.spec.ts | 13 +++++++++++++
+ package.json               |  3 ++-
+ 3 files changed, 30 insertions(+), 34 deletions(-)
+50d63c7 feat(ui): display tracePropagationTargets and live Sentry exception capture in TelemetryPanel
+ src/components/TelemetryPanel.tsx | 61 ++++++++++++++++++++++++++++++++++-----
+ 1 file changed, 53 insertions(+), 8 deletions(-)
+5fa7b7d feat(observability): add src/lib/observability.ts with tracePropagationTargets, trackCoreWebVitals, and Vitest tests
+ src/lib/observability.test.ts  | 45 +++++++++++++++++++++++++++++++++++
+ src/lib/observability.ts       | 53 ++++++++++++++++++++++++++++++++++++++++++
+ src/observability/sentryRum.ts | 27 ++++++++-------------
+ 3 files changed, 108 insertions(+), 17 deletions(-)
