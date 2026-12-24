@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HW2: Web-Dev MCP Server & QA Agent Console</title>
+    <title>HW5: 3-Tool MCP Dev Agent & Playwright QA (Code Contract)</title>
     <style>
       :root { --bg:#0b1120; --card:#111c33; --alt:#172542; --border:#2a3c60; --text:#f8fafc; --muted:#cbd5e1; --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --err:#f87171; }
       body { margin:0; background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; line-height:1.5; }
@@ -18,7 +18,7 @@
       .btn--approve { background:#059669; border-color:var(--ok); color:#fff; }
       .btn--reject { background:#991b1b; border-color:var(--err); color:#fff; }
       input { padding:0.55rem 0.75rem; border-radius:8px; border:1px solid var(--border); background:#081020; color:var(--text); min-width:300px; }
-      pre { background:#081020; border:1px solid var(--border); border-radius:8px; padding:0.9rem; overflow:auto; max-height:360px; font-size:0.83rem; }
+      pre { background:#081020; border:1px solid var(--border); border-radius:8px; padding:0.9rem; overflow:auto; max-height:none; font-size:0.83rem; }
     </style>
   </head>
   <body>
@@ -26,7 +26,7 @@
       <header class="card">
         <div class="row" style="justify-content:space-between;">
           <div>
-            <h1 style="margin:0; font-size:1.35rem;">HW2: Custom Web-Dev MCP Server & QA Agent</h1>
+            <h1 style="margin:0; font-size:1.35rem;">HW5: 3-Tool MCP Dev Agent & Playwright QA (Code Contract)</h1>
             <p style="margin:0.25rem 0 0; color:var(--muted);">MCP 2026-07-28 • Streamable HTTP (<code>127.0.0.1</code> Origin Guard) • <code>ToolLoopAgent</code></p>
           </div>
           <div class="row">
@@ -49,6 +49,7 @@
           <button type="button" class="btn" id="btn-test-step15">Test stopWhen: isStepCount(15) Bound</button>
           <button type="button" class="btn" id="btn-scan-only">Run Tool 1: scan_env_secrets</button>
           <button type="button" class="btn" id="btn-audit-only">Run Tool 2: audit_wcag_route</button>
+          <button type="button" class="btn" id="btn-contract">Inspect 3-Tool Safety Contract</button>
         </div>
       </section>
 
@@ -121,6 +122,14 @@
         const data = await postJson('/api/tools/audit-wcag', {
           url: document.getElementById('route-url').value,
         });
+        out.textContent = JSON.stringify(data, null, 2);
+      };
+
+      document.getElementById('btn-contract').onclick = async () => {
+        gate.style.display = 'none';
+        out.textContent = 'Fetching /api/governance (3-Tool Safety & Permission Contract)...';
+        const res = await fetch('/api/governance');
+        const data = await res.json();
         out.textContent = JSON.stringify(data, null, 2);
       };
 

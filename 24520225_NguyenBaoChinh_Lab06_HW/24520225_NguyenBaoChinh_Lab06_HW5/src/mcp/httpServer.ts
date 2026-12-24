@@ -2,7 +2,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { createWebDevMcpServer } from './createServer.js';
+import {
+  createWebDevMcpServer,
+  THREE_TOOL_PERMISSION_CONTRACT,
+} from './createServer.js';
+import { parseA11ySnapshot } from '../tools/auditWcag.js';
 import { ToolLoopAgent, isStepCount } from '../agent/toolLoopAgent.js';
 import {
   listPatchProposals,
@@ -81,13 +85,10 @@ export function createHttpApp() {
   app.get('/api/governance', validateLoopbackOrigin, (_req, res) => {
     res.json({
       protocol: 'MCP 2026-07-28',
+      mcpServerVersion: '2.0.0',
       boundHost: HOST,
       port: PORT,
-      tools: [
-        { name: 'scan_env_secrets', mutating: false, approval: 'auto' },
-        { name: 'audit_wcag_route', mutating: false, approval: 'auto' },
-        { name: 'propose_a11y_patch', mutating: true, approval: 'user-approval' },
-      ],
+      tools: THREE_TOOL_PERMISSION_CONTRACT,
       stopWhen: 'isStepCount(15)',
       toolApproval: { propose_a11y_patch: 'user-approval' },
       pendingProposals: listPatchProposals(),
@@ -107,7 +108,20 @@ export function createHttpApp() {
       url: String(req.body?.url || `http://${HOST}:${PORT}/demo/flawed`),
       waitMs: 300,
     });
-    res.json(result);
+    const snapshotIssues = parseA11ySnapshot(result.ariaTreeSnapshot);
+    res.json({
+      readOnlyHint: true,
+      content: [{ type: 'text', text: JSON.stringify(result.violations) }],
+      structuredContent: {
+        url: result.url,
+        pageTitle: result.pageTitle,
+        passed: result.passed,
+        violationCount: result.violationCount,
+        violations: result.violations,
+        snapshotIssuesCount: snapshotIssues.length,
+        ariaTreeSnapshot: result.ariaTreeSnapshot,
+      },
+    });
   });
 
   app.post('/api/agent/run', validateLoopbackOrigin, async (req, res) => {
