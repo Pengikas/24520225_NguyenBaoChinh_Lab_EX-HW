@@ -10,6 +10,7 @@ import { mediaRouter } from './routes/media.js';
 import { postsRouter } from './routes/posts.js';
 import { storiesRouter } from './routes/stories.js';
 import { authRouter } from './routes/auth.js';
+import cloudinarySignRouter from './routes/cloudinarySign.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { attachLocalPusherRelay } from './services/realtime.js';
 import { seedInitialEvidenceIfEmpty } from './seed.js';
@@ -52,6 +53,8 @@ async function bootstrap(): Promise<void> {
   app.use('/api/v2/media', mediaRouter);
   app.use('/api/v2/posts', postsRouter);
   app.use('/api/v2/stories', storiesRouter);
+  app.use('/', cloudinarySignRouter);
+  app.use('/api/v2/media', cloudinarySignRouter);
 
   app.use(errorHandler);
 

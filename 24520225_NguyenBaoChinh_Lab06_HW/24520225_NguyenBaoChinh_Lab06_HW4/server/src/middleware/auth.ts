@@ -156,3 +156,6 @@ export async function requireFirebaseAuth(
     message: 'Invalid or expired Bearer token. Authentication required.',
   });
 }
+
+// Alias khớp chính xác tên hàm trong Homework 4 Code Contract (Part 2, Slide 30)
+export const verifyFirebaseToken = requireFirebaseAuth;
