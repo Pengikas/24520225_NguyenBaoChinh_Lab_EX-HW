@@ -151,29 +151,28 @@ export async function runAuditWcagRoute(
       });
 
       // WCAG 1.4.3: Color Contrast < 4.5:1 trên thẻ văn bản chính
-      const parseRgb = (cssColor: string): [number, number, number] | null => {
-        const m = cssColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-        if (!m || !m[1] || !m[2] || !m[3]) return null;
-        return [Number(m[1]), Number(m[2]), Number(m[3])];
-      };
-      const luminance = ([r, g, b]: [number, number, number]): number => {
-        const norm = [r, g, b].map((c) => {
+      // Inline RGB/luminance math (no named helper functions) to avoid esbuild/tsx __name() injection in browser context
+      const bgMatch = getComputedStyle(document.body).backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      const bgRgb: [number, number, number] =
+        bgMatch && bgMatch[1] && bgMatch[2] && bgMatch[3]
+          ? [Number(bgMatch[1]), Number(bgMatch[2]), Number(bgMatch[3])]
+          : [255, 255, 255];
+      const bgNorm = bgRgb.map((c) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      const bgLum = 0.2126 * (bgNorm[0] ?? 0) + 0.7152 * (bgNorm[1] ?? 0) + 0.0722 * (bgNorm[2] ?? 0);
+
+      document.querySelectorAll('p').forEach((p, idx) => {
+        const fgMatch = getComputedStyle(p).color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (!fgMatch || !fgMatch[1] || !fgMatch[2] || !fgMatch[3]) return;
+        const fgRgb: [number, number, number] = [Number(fgMatch[1]), Number(fgMatch[2]), Number(fgMatch[3])];
+        const fgNorm = fgRgb.map((c) => {
           const s = c / 255;
           return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
         });
-        return 0.2126 * (norm[0] ?? 0) + 0.7152 * (norm[1] ?? 0) + 0.0722 * (norm[2] ?? 0);
-      };
-      const contrastRatio = (c1: [number, number, number], c2: [number, number, number]): number => {
-        const l1 = luminance(c1);
-        const l2 = luminance(c2);
-        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-      };
-
-      const bodyBg = parseRgb(getComputedStyle(document.body).backgroundColor) ?? [255, 255, 255];
-      document.querySelectorAll('p').forEach((p, idx) => {
-        const fg = parseRgb(getComputedStyle(p).color);
-        if (!fg) return;
-        const ratio = contrastRatio(fg, bodyBg);
+        const fgLum = 0.2126 * (fgNorm[0] ?? 0) + 0.7152 * (fgNorm[1] ?? 0) + 0.0722 * (fgNorm[2] ?? 0);
+        const ratio = (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
         if (ratio < 4.5) {
           found.push({
             id: `low-contrast-text-${idx}`,
