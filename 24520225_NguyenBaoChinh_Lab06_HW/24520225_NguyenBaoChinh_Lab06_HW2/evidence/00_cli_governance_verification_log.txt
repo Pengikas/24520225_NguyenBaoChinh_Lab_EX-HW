@@ -1,0 +1,53 @@
+=== 1. TypeScript Strict Check ===
+
+> webdev-mcp-qa-agent@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+=== 2. MCP stdio stderr-only Check (3s window) ===
+stdout bytes: 0
+stderr output:
+
+
+=== 3. Repository Root AGENTS.md Presence ===
+-rw-r--r--@ 1 chinh  staff  2753 Dec 24 17:14 AGENTS.md
+
+=== 4. Local Git Commit History ===
+1202ac0 docs: add Homework 2 MCP server and QA Agent verification evidence
+ evidence/01_verify_and_typecheck.png            | Bin 0 -> 216356 bytes
+ evidence/02_scan_env_secrets_ast_regex.png      | Bin 0 -> 421905 bytes
+ evidence/03_audit_wcag_playwright_aria_tree.png | Bin 0 -> 714583 bytes
+ evidence/04_hitl_approval_gate_pending_diff.png | Bin 0 -> 810047 bytes
+ evidence/05_hitl_approved_and_reaudit_pass.png  | Bin 0 -> 488883 bytes
+ evidence/06_bounded_execution_step15.png        | Bin 0 -> 407112 bytes
+ evidence/07_http_403_origin_and_agents_md.png   | Bin 0 -> 595497 bytes
+ 7 files changed, 0 insertions(+), 0 deletions(-)
+a396ed6 test(verify): add automated verification for stopWhen(15), Origin 403, stdio stderr, and HITL gate
+ package-lock.json           | 1917 +++++++++++++++++++++++++++++++++++++++++++
+ src/tools/auditWcagRoute.ts |   39 +-
+ src/verify/verifyAll.ts     |  125 +++
+ 3 files changed, 2061 insertions(+), 20 deletions(-)
+ef86d7f feat(agent): add MCP stdio/Streamable HTTP transports, 127.0.0.1 Origin guard, ToolLoopAgent, and QA Console UI
+ public/index.html          | 138 ++++++++++++++++++++++++
+ src/agent/runQaAgent.ts    |  47 ++++++++
+ src/agent/toolLoopAgent.ts | 262 +++++++++++++++++++++++++++++++++++++++++++++
+ src/mcp/createServer.ts    |  65 +++++++++++
+ src/mcp/httpServer.ts      | 155 +++++++++++++++++++++++++++
+ src/mcp/stdio.ts           |  18 ++++
+ 6 files changed, 685 insertions(+)
+8ded108 feat(mcp): implement Tool 2 audit_wcag_route (Playwright ARIA) and Tool 3 propose_a11y_patch
+ src/tools/auditWcagRoute.ts   | 204 ++++++++++++++++++++++++++++++++++++++++++
+ src/tools/proposeA11yPatch.ts | 181 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 385 insertions(+)
+ec0ff03 feat(mcp): implement Tool 1 scan_env_secrets with TS AST + regex + .env hygiene scanner
+ demo-fixtures/flawed-card.html |  20 +++
+ demo-fixtures/sample-config.ts |   7 ++
+ src/tools/scanEnvSecrets.ts    | 277 +++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 304 insertions(+)
+ba149fb chore: initialize HW2 MCP server repo, TS strict config, stderr logger, and AGENTS.md
+ .gitignore          |  6 ++++++
+ AGENTS.md           | 30 ++++++++++++++++++++++++++++++
+ package.json        | 29 +++++++++++++++++++++++++++++
+ src/utils/logger.ts |  7 +++++++
+ tsconfig.json       | 17 +++++++++++++++++
+ 5 files changed, 89 insertions(+)
