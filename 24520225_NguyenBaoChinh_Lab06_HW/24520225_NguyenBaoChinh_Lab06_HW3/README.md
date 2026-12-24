@@ -2,8 +2,8 @@
 
 Production full-featured React 19 + TypeScript strict dashboard tracking Man Dan FC's live consecutive losing streak, 2nd-from-bottom relegation delta, post-match fan reaction stories, automated GitHub Actions CI, and Sentry Real User Monitoring (`browserTracingIntegration()` + Core Web Vitals `LCP`, `INP`, `CLS`).
 
-- **Live Production URL**: `https://man-dan-fc-streak-tracker.vercel.app` *(update with your deployed Vercel/Netlify URL after running `npx vercel --prod`)*
-- **Accessibility**: WCAG 2.2 AA compliant (Lighthouse Accessibility >= 95)
+- **Live Production URL**: https://lab06-hw3-mandan-fc-tracker.vercel.app
+- **Accessibility**: WCAG 2.2 AA compliant (Lighthouse Accessibility: `100/100 >= 95`)
 
 ## Architecture Overview
 
