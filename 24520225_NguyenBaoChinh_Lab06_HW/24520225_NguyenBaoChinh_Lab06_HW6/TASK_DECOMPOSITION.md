@@ -14,7 +14,7 @@ Detailed Work Breakdown Structure (WBS) for **Man Dan FC Streak Tracker, CI/CD &
 | **Phase 3** | Build WCAG 2.2 AA dashboard UI (`StreakHero`, `StandingsTable`, `FanReactionStories`, `TelemetryPanel`) & zero-CLS CSS | `d622aa6` | Done |
 | **Phase 4** | Add Playwright E2E suite (strict-mode locator fix), `.github/workflows/ci.yml`, `package-lock.json`, `README.md`, and `AI_FAILURE_AUDIT.md` | `dd57720` | Done |
 | **Phase 5** | Run `npm run ci:local`, Lighthouse CLI audit (**Accessibility 100**), and capture 6 strictly unique 1-to-1 evidence PNGs | `491bbda` | Done |
-| **Phase 6** | Author missing English engineering documentation (`PROJECT_STRUCTURE.md`, `project-rules.md`, `TASK_DECOMPOSITION.md`) while preserving existing `AI_FAILURE_AUDIT.md` | `ef57cb8`, `36e1286`, *(this commit)* | Done |
+| **Phase 6** | Author English engineering documentation (`PROJECT_STRUCTURE.md`, `project-rules.md`, expanded `AI_FAILURE_AUDIT.md`, `TASK_DECOMPOSITION.md`) | `ef57cb8`, `36e1286`, `d0df145`, `f5857dc`, *(this commit)* | Done |
 
 ---
 
@@ -62,11 +62,11 @@ Detailed Work Breakdown Structure (WBS) for **Man Dan FC Streak Tracker, CI/CD &
   - `05_portfolio_readme_and_ai_failure_audit.png` — `README.md`, `.env.example`, and all 5 `AI_FAILURE_AUDIT.md` entries.
   - `06_code_contract_live_url_and_git_log.png` — Production `dist/` preview, `package.json`, `tsconfig.json`, and `git log --oneline`.
 
-### Phase 6 — Engineering Documentation (`ef57cb8`, `36e1286`, *this commit*)
+### Phase 6 — Engineering Documentation (`ef57cb8`, `36e1286`, `d0df145`, `f5857dc`, *this commit*)
 - **Task 6.1 — `PROJECT_STRUCTURE.md` (`ef57cb8`)**: Documented architecture, exact declared/installed dependency versions, directory tree, file/symbol breakdown, and data/CI flow.
 - **Task 6.2 — `project-rules.md` (`36e1286`)**: Codified mandatory TS strict, domain purity/Zod, Sentry RUM v9, WCAG 2.2 AA/zero-CLS, CI/CD testing, and Git hygiene rules.
-- **Task 6.3 — `AI_FAILURE_AUDIT.md` (preserved)**: Retained existing verified file from `dd57720` without recreating or overwriting it.
-- **Task 6.4 — `TASK_DECOMPOSITION.md` *(this commit)***: Recorded phase-by-phase WBS and full requirements traceability matrix tied to exact local commit hashes and evidence files.
+- **Task 6.3 — `TASK_DECOMPOSITION.md` (`d0df145`, updated in *this commit*)**: Recorded phase-by-phase WBS and full requirements traceability matrix tied to exact local commit hashes and evidence files.
+- **Task 6.4 — `AI_FAILURE_AUDIT.md` (`dd57720`, expanded in `f5857dc`)**: Expanded into full summary matrix (`AF-01`–`AF-10`) documenting observed HW3 fixes (Playwright strict-mode collision, `package-lock.json`, nested git isolation), all 5 core domain/Sentry/Vitest/CLS/WCAG mitigations, observed `INP`/`Performance` telemetry anomalies, and residual production hardening risks.
 
 ---
 
@@ -78,6 +78,6 @@ Detailed Work Breakdown Structure (WBS) for **Man Dan FC Streak Tracker, CI/CD &
 | 2 | GitHub Actions CI (`tsc --noEmit`, ESLint, Vitest streak-edge tests, headless Playwright E2E) | Task 0.3, 1.3, 4.1, 4.2, 4.3, 5.1 | `.github/workflows/ci.yml`, `vitest.config.ts`, `playwright.config.ts`, `eslint.config.js`, `src/domain/streakEngine.test.ts`, `e2e/streak-tracker.spec.ts`, `package-lock.json` | `evidence/02_ci_pipeline_vitest_eslint_playwright.png` | `ec91eec`, `1ccd9d9`, `dd57720` |
 | 3 | Telemetry & Sentry RUM (`@sentry/react`, `browserTracingIntegration()`, `LCP`/`INP`/`CLS` under traffic spikes) | Task 2.1, 3.2, 3.3 | `src/observability/sentryRum.ts` (`initSentryRum`, `recordTracedInteraction`, `Sentry.browserTracingIntegration`), `src/components/TelemetryPanel.tsx`, `src/main.tsx` (`Sentry.ErrorBoundary`) | `evidence/03_sentry_rum_web_vitals_spike.png` | `0a482fd`, `d622aa6` |
 | 4 | WCAG 2.2 AA (Lighthouse Accessibility >= 95) | Task 3.1, 3.2, 5.2 | `src/index.css` (high contrast, `min-height: 44px`, `:focus-visible`, zero-CLS boxes), semantic HTML/ARIA across components | `evidence/04_lighthouse_wcag_95_plus.png` | `d622aa6`, `491bbda` |
-| 5 | Hiring Portfolio & Production Delivery (`README.md`, `.env.example`, `AI_FAILURE_AUDIT.md` 15%) | Task 0.2, 4.4 | `README.md`, `.env.example`, `AI_FAILURE_AUDIT.md` | `evidence/05_portfolio_readme_and_ai_failure_audit.png` | `ec91eec`, `dd57720` |
+| 5 | Hiring Portfolio & Production Delivery (`README.md`, `.env.example`, `AI_FAILURE_AUDIT.md` 15%) | Task 0.2, 4.4, 6.4 | `README.md`, `.env.example`, `AI_FAILURE_AUDIT.md` | `evidence/05_portfolio_readme_and_ai_failure_audit.png` | `ec91eec`, `dd57720`, `f5857dc` |
 | 6 | Code Contract (Part 2, Slide 32) & Local Git History | Task 0.3, 5.3 | `package.json`, `tsconfig.json`, `git log --oneline`, production preview (`http://127.0.0.1:4173`) | `evidence/06_code_contract_live_url_and_git_log.png` | `ec91eec`, `491bbda` |
-| 7 | Engineering Documentation (`PROJECT_STRUCTURE.md`, `project-rules.md`, `TASK_DECOMPOSITION.md`) | Task 6.1–6.4 | Root markdown docs (`AI_FAILURE_AUDIT.md` preserved) | Repository root | `ef57cb8`, `36e1286`, *(this commit)* |
+| 7 | Engineering Documentation (`PROJECT_STRUCTURE.md`, `project-rules.md`, `AI_FAILURE_AUDIT.md`, `TASK_DECOMPOSITION.md`) | Task 6.1–6.4 | Root markdown docs | Repository root | `ef57cb8`, `36e1286`, `d0df145`, `f5857dc`, *(this commit)* |
