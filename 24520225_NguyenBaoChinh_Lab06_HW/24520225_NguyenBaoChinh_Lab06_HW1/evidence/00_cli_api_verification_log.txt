@@ -1,0 +1,139 @@
+=== 1. TypeScript Strict Typecheck ===
+
+> justice-for-himass-tan-vuu@1.0.0 typecheck
+> npm --workspace shared run typecheck && npm --workspace server run typecheck && npm --workspace client run typecheck
+
+
+> @justice/shared@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @justice/server@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @justice/client@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+=== 2. Zero Legacy Debt Audit (0 GridFS, 0 *.herokuapp.com) ===
+
+> justice-for-himass-tan-vuu@1.0.0 audit:legacy
+> node scripts/audit-legacy-debt.mjs
+
+✅ Zero Legacy Debt Audit PASSED: 0 GridFS references, 0 *.herokuapp.com endpoints.
+
+=== 3. Express 5 + Mongoose 8 Health & { createdAt: -1 } Index ===
+{"status":"ok","expressVersion":"5.x","mediaProvider":"local-signed","pusherChannel":"justice-feed","postIndexes":[{"_id":1},{"authorUid":1},{"createdAt":-1}]}
+
+=== 4. Unauthenticated POST /api/v2/media/sign (Must be HTTP 401) ===
+HTTP/1.1 401 Unauthorized
+Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: cross-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: SAMEORIGIN
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+Access-Control-Allow-Origin: http://localhost:5173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+Content-Type: application/json; charset=utf-8
+Content-Length: 107
+ETag: W/"6b-X4kB4hN0DplN4NKDoWSV1ykmaCk"
+Date: Thu, 24 Dec 2026 10:06:50 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"UNAUTHORIZED","message":"Missing or malformed Authorization: Bearer <Firebase ID Token> header."}
+
+=== 5. Unauthenticated POST /api/v2/posts (Must be HTTP 401) ===
+HTTP/1.1 401 Unauthorized
+Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: cross-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: SAMEORIGIN
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+Access-Control-Allow-Origin: http://localhost:5173
+Vary: Origin
+Access-Control-Allow-Credentials: true
+Content-Type: application/json; charset=utf-8
+Content-Length: 107
+ETag: W/"6b-X4kB4hN0DplN4NKDoWSV1ykmaCk"
+Date: Thu, 24 Dec 2026 10:06:50 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"UNAUTHORIZED","message":"Missing or malformed Authorization: Bearer <Firebase ID Token> header."}
+
+=== 6. Authenticated POST /api/v2/media/sign (Short-lived Signed Upload Params) ===
+{"provider":"local-signed","method":"POST","uploadUrl":"http://localhost:5050/api/v2/media/direct-upload","publicUrl":"http://localhost:5050/uploads/posts/1798106811078-28a4e75ee221-evidence-sample.png","objectKey":"posts/1798106811078-28a4e75ee221-evidence-sample.png","expiresAt":"2026-12-24T10:08:51.078Z","fields":{"objectKey":"posts/1798106811078-28a4e75ee221-evidence-sample.png","contentType":"image/png","timestamp":"1798106811","expiresAtUnix":"1798106931","uid":"dev_709123065260","signature":"71d7098e278a18125b7b29936cb89b6854b7b27c897a909f384368643db1187a"}}
+
+=== 7. Local Git Commit History ===
+7322956 feat(client): implement signed FormData progress upload, optimistic updates, and Pusher delta-sync
+ client/src/App.tsx                      | 421 ++++++++++++++++++++++++++++++++
+ client/src/components/AddStoryModal.tsx | 161 ++++++++++++
+ client/src/components/PostComposer.tsx  | 264 ++++++++++++++++++++
+ client/src/hooks/usePusherFeedSync.ts   |  85 +++++++
+ client/src/lib/api.ts                   | 197 +++++++++++++++
+ 5 files changed, 1128 insertions(+)
+426aafe feat(client): build React 19 strict core, Firebase Auth, Stories carousel, and WCAG 2.2 AA post cards
+ client/index.html                         |  12 ++
+ client/package.json                       |  28 +++
+ client/src/components/AuthModal.tsx       | 180 ++++++++++++++++++
+ client/src/components/PostCard.tsx        | 280 ++++++++++++++++++++++++++++
+ client/src/components/StoriesCarousel.tsx | 166 +++++++++++++++++
+ client/src/hooks/useAuth.tsx              | 116 ++++++++++++
+ client/src/index.css                      | 293 ++++++++++++++++++++++++++++++
+ client/src/lib/firebase.ts                |  59 ++++++
+ client/src/main.tsx                       |  18 ++
+ client/src/vite-env.d.ts                  |   1 +
+ client/tsconfig.json                      |  21 +++
+ client/vite.config.ts                     |   9 +
+ 12 files changed, 1183 insertions(+)
+ff35d58 feat(server): add Firebase Bearer 401 middleware, /api/v2/media/sign, and Pusher delta-sync
+ server/src/index.ts                |  69 +++++++++++++++
+ server/src/middleware/auth.ts      | 158 +++++++++++++++++++++++++++++++++
+ server/src/routes/auth.ts          |  30 +++++++
+ server/src/routes/media.ts         |  71 +++++++++++++++
+ server/src/routes/posts.ts         | 173 +++++++++++++++++++++++++++++++++++++
+ server/src/routes/stories.ts       |  50 +++++++++++
+ server/src/seed.ts                 |  85 ++++++++++++++++++
+ server/src/services/mediaSigner.ts | 155 +++++++++++++++++++++++++++++++++
+ server/src/services/realtime.ts    | 106 +++++++++++++++++++++++
+ 9 files changed, 897 insertions(+)
+e07bbac feat(server): setup Express 5 config and Mongoose 8 schemas indexed on createdAt:-1
+ server/package.json                   | 37 +++++++++++++++++++++++++++
+ server/src/config/db.ts               | 11 ++++++++
+ server/src/config/env.ts              | 40 +++++++++++++++++++++++++++++
+ server/src/middleware/errorHandler.ts | 27 ++++++++++++++++++++
+ server/src/middleware/validate.ts     | 21 ++++++++++++++++
+ server/src/models/Post.ts             | 47 +++++++++++++++++++++++++++++++++++
+ server/src/models/Story.ts            | 27 ++++++++++++++++++++
+ server/tsconfig.json                  | 17 +++++++++++++
+ 8 files changed, 227 insertions(+)
+7d835f0 feat(shared): add AuthFormSchema and workspace directories
+ server/uploads/.gitkeep | 0
+ shared/src/contracts.ts | 7 +++++++
+ 2 files changed, 7 insertions(+)
+8e81235 chore: initialize full-stack TypeScript strict monorepo and shared Zod contracts
+ .env.example                  |  49 ++++++++++
+ .gitignore                    |  12 +++
+ package.json                  |  21 ++++
+ scripts/audit-legacy-debt.mjs |  47 +++++++++
+ shared/package.json           |  24 +++++
+ shared/src/contracts.ts       | 221 ++++++++++++++++++++++++++++++++++++++++++
+ shared/tsconfig.json          |  20 ++++
+ 7 files changed, 394 insertions(+)
