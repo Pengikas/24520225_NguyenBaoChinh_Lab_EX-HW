@@ -195,3 +195,23 @@ export async function createStory(
     body: JSON.stringify(payload),
   });
 }
+
+export interface CloudinarySignContractResponse {
+  signature: string;
+  timestamp: number;
+  folder: string;
+  apiKey: string;
+  cloudName: string;
+  ttl: number;
+  expiresAt: string;
+}
+
+export async function signCloudinaryUpload(
+  token: string | null
+): Promise<CloudinarySignContractResponse> {
+  return apiFetch<CloudinarySignContractResponse>('/sign-cloudinary', {
+    method: 'POST',
+    token,
+    body: JSON.stringify({}),
+  });
+}

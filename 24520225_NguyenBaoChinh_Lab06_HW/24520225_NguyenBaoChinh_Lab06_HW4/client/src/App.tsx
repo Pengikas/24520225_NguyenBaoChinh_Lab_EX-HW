@@ -19,11 +19,14 @@ import {
   createComment,
   deletePost,
   createStory,
+  signCloudinaryUpload,
+  type CloudinarySignContractResponse,
   ApiHttpError,
 } from './lib/api';
 import { StoriesCarousel } from './components/StoriesCarousel';
 import { PostComposer, type ComposerSubmitPayload } from './components/PostComposer';
 import { PostCard, type OptimisticPost } from './components/PostCard';
+import { EvidencePostCard } from './components/EvidencePostCard';
 import { AuthModal } from './components/AuthModal';
 import { AddStoryModal } from './components/AddStoryModal';
 
@@ -37,6 +40,9 @@ export function App() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
   const [guard401Result, setGuard401Result] = useState<string | null>(null);
+  const [cloudinaryContract, setCloudinaryContract] =
+    useState<CloudinarySignContractResponse | null>(null);
+  const [useContractCard, setUseContractCard] = useState(false);
 
   useEffect(() => {
     Promise.all([fetchPosts(), fetchStories()])
@@ -116,6 +122,22 @@ export function App() {
         setGuard401Result(`HTTP ${err.status} Rejected: ${err.message}`);
       } else {
         setGuard401Result('Request failed');
+      }
+    }
+  };
+
+  const handleSignCloudinaryContract = async () => {
+    setGuard401Result(null);
+    setCloudinaryContract(null);
+    const token = await getBearerToken();
+    try {
+      const signed = await signCloudinaryUpload(token);
+      setCloudinaryContract(signed);
+    } catch (err) {
+      if (err instanceof ApiHttpError) {
+        setGuard401Result(`POST /sign-cloudinary -> HTTP ${err.status} Rejected: ${err.message}`);
+      } else {
+        setGuard401Result('POST /sign-cloudinary request failed');
       }
     }
   };
@@ -339,6 +361,23 @@ export function App() {
               <ShieldAlert size={15} aria-hidden="true" /> Test 401 Guard
             </button>
 
+            <button
+              type="button"
+              className="btn"
+              onClick={() => void handleSignCloudinaryContract()}
+            >
+              Sign Cloudinary (TTL 3600s)
+            </button>
+
+            <button
+              type="button"
+              className={`btn ${useContractCard ? 'btn--pressed' : ''}`}
+              aria-pressed={useContractCard}
+              onClick={() => setUseContractCard((v) => !v)}
+            >
+              {useContractCard ? 'Card: EvidencePostCard' : 'Card: Full PostCard'}
+            </button>
+
             {user ? (
               <>
                 <span className="pill">{user.name}</span>
@@ -372,6 +411,15 @@ export function App() {
           </div>
         )}
 
+        {cloudinaryContract && (
+          <section className="alert alert--info" role="status" aria-live="polite">
+            <strong>POST /sign-cloudinary (HTTP 200 OK — Ephemeral TTL = {cloudinaryContract.ttl}s):</strong>
+            <pre style={{ margin: '0.5rem 0 0', overflowX: 'auto', fontSize: '0.8rem' }}>
+              {JSON.stringify(cloudinaryContract, null, 2)}
+            </pre>
+          </section>
+        )}
+
         <StoriesCarousel
           stories={stories}
           onOpenAddStory={() => {
@@ -395,16 +443,30 @@ export function App() {
           {loading ? (
             <p role="status">Loading evidence records...</p>
           ) : (
-            posts.map((post) => (
-              <PostCard
-                key={post._id}
-                post={post}
-                currentUid={user?.uid ?? null}
-                onToggleLike={handleToggleLike}
-                onAddComment={handleAddComment}
-                onDeletePost={handleDeletePost}
-              />
-            ))
+            posts.map((post) =>
+              useContractCard ? (
+                <EvidencePostCard
+                  key={post._id}
+                  post={{
+                    _id: post._id,
+                    username: post.authorName,
+                    mediaUrl: post.mediaUrl,
+                    caption: post.caption,
+                    mediaAlt: post.mediaAlt,
+                    createdAt: post.createdAt,
+                  }}
+                />
+              ) : (
+                <PostCard
+                  key={post._id}
+                  post={post}
+                  currentUid={user?.uid ?? null}
+                  onToggleLike={handleToggleLike}
+                  onAddComment={handleAddComment}
+                  onDeletePost={handleDeletePost}
+                />
+              )
+            )
           )}
         </section>
       </main>
